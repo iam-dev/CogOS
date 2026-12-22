@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cogos-pilot"
+version = "0.1.0"
+description = "Local experiments in memory and transfer with a frozen language model"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26,<3"]
+
+[tool.setuptools]
+packages = ["cogos"]

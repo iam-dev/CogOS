@@ -1,0 +1,38 @@
+{
+  "label": "hardware smoke, excluded from research data",
+  "model_sha256": "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94",
+  "build": "b13358-08c00f2be",
+  "seconds": 1.664173289998871,
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Calculate 3 times 4. Reply with just the integer."
+      }
+    ],
+    "max_tokens": 12,
+    "temperature": 0,
+    "seed": 41,
+    "cache_prompt": false
+  },
+  "usage": {
+    "completion_tokens": 3,
+    "prompt_tokens": 42,
+    "total_tokens": 45,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 42,
+    "prompt_ms": 1493.888,
+    "prompt_per_token_ms": 35.5687619047619,
+    "prompt_per_second": 28.11455745008997,
+    "predicted_n": 3,
+    "predicted_ms": 143.953,
+    "predicted_per_token_ms": 71.9765,
+    "predicted_per_second": 13.893423547963572
+  },
+  "answer": "12"
+}

@@ -1,0 +1,29 @@
+{
+  "backend": "model",
+  "run_dir": "runs/model",
+  "master_seed": 2089430,
+  "seed_count": 3,
+  "compute_hours": 120,
+  "calls": 12,
+  "tokens": 48000,
+  "seconds": 900,
+  "max_output_tokens": 512,
+  "context_size": 4096,
+  "temperature": 0.2,
+  "padding_pairs": 30,
+  "timing_pairs": 5,
+  "diagnostic_pairs": 30,
+  "power_pairs": 30,
+  "endpoint": "http://127.0.0.1:8097",
+  "model_path": "runtime/qwen.gguf",
+  "metadata": {
+    "model_sha256": "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94",
+    "quantization": "Q4_K_M",
+    "llama_cpp_build": "b13358",
+    "cpu": "auto",
+    "gpu": "none",
+    "backend": "CPU",
+    "threads": 2,
+    "gpu_layers": 0
+  }
+}

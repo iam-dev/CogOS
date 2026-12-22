@@ -1,0 +1,17 @@
+{
+  "backend": "fixture",
+  "run_dir": "runs/fixture",
+  "master_seed": 2089430,
+  "seed_count": 3,
+  "compute_hours": 120,
+  "calls": 12,
+  "tokens": 48000,
+  "seconds": 180,
+  "max_output_tokens": 512,
+  "context_size": 4096,
+  "temperature": 0.2,
+  "padding_pairs": 30,
+  "timing_pairs": 5,
+  "diagnostic_pairs": 30,
+  "power_pairs": 30
+}
