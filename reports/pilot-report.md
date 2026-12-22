@@ -1,6 +1,6 @@
 # CogOS v0.1 pilot report
 
-**Keep calibration paused on both tested configurations.** CogOS runs the Unknown World experiment locally on Linux. On the same three target machines, Qwen2.5 3B scored 5/30 with either generic or expert advice. Qwen2.5 7B scored 3/30 with either kind of advice. These were well-formed predictions generated before either model could write its hypothesis. The structured rule field gave a misleading account of what the models expressed in prose.
+**Calibration remains paused.** The original report treated the repeated tree `"A"` as evidence that the models had failed to infer a rule. One original 7B replay actually stated its target formula correctly in prose. On the same three targets, changing the final format made 7B emit operation arrays in every complete answer. The revised 7B expert sessions scored 2/30, and the expert replays with all reference readings scored 6/30. The comparison shows how strongly the rule field depends on the readout. It leaves the models’ general reasoning ability unresolved.
 
 ## Reading the original rule field
 
@@ -8,31 +8,28 @@ All 18 original final answers contained the structured rule `"A"`. None of their
 
 The 7B reference replays show the distinction directly. On target 1 the prose gave `(2A − 3B + 4) mod 7`. The offset was correct and both slopes were wrong. On target 3 it gave `(2A − B + 3) mod 7`, which agrees with the target on **all 49 inputs**. That answer also submitted the tree `"A"` and scored only **3/10** on its earlier predictions. [Original 7B responses, readings and coefficients](7b-control-preflight.json)
 
-## Original 3B results
+## Paired final-format rerun
 
-| Prediction condition | Correct | What the model received |
-|---|---:|---|
-| Generic advice (T1) | 5/30 | A generic note and three opportunities to probe each machine |
-| Expert advice (T3) | 5/30 | A length-matched note describing the linear family and the three reference probes |
-| Expert replay, exploratory | 6/30 | The expert note and all three correct reference readings |
-| Scripted solver | 30/30 | The same three readings and the known linear-family method |
+The revised final turn requests a hypothesis, then a rule, then ten predictions. Its worked example encodes the absolute difference between the inputs as `["abs",["sub","A","B"]]`. This illustrates nesting without revealing the target family. Each model used its original weights, chat template, temperature, sampling seeds, notes, targets and held-out inputs. Both changes were made together, so this comparison cannot attribute a difference to field order or the example individually. The calculator was still unavailable once the held-out inputs appeared.
 
-The six autonomous sessions used three fresh linear targets, one matched sampling seed per target, and ten held-out inputs. Every session returned ten valid predictions and the same structured rule, `A`, meaning the output equals the first input. No expert session collected all three prescribed readings. Supplying those readings in a fresh final turn still yielded `A` on all three targets. A uniform guess has expected accuracy of 14.29%. This small sample cannot establish a transfer effect or identify which model size would succeed. [Per-target results and model responses](constrained-control-preflight.json)
+| Model | Final format | Generic advice | Expert advice | Expert replay with readings | Complete answers | Exact trees among complete answers |
+|---|---|---:|---:|---:|---:|---:|
+| 3B | Predictions first | 5/30 | 5/30 | 6/30 | 9/9 | 0/9 |
+| 3B | Hypothesis first | 1/30 | 3/30 | 3/30 | 6/9 | 0/6 |
+| 7B | Predictions first | 3/30 | 3/30 | 3/30 | 9/9 | 0/9 |
+| 7B | Hypothesis first | 2/30 | 2/30 | 6/30 | 6/9 | 0/6 |
 
-## Original matched 7B comparison
+Each score counts correct predictions out of 30 scheduled. With the revised format, each model completed one of three generic answers, two of three expert answers and all three replays. The other three autonomous answers per model reached the 512-token cap while generating the rule and supplied no predictions. All twelve autonomous exploration transcripts matched their originals through the last tool turn. [Rerun records, raw answers and stop reasons](hypothesis-first-preflight.json)
 
-| Condition | 3B correct / 30 | 7B correct / 30 |
-|---|---:|---:|
-| Generic advice (T1) | 5 | 3 |
-| Expert advice (T3) | 5 | 3 |
-| Expert final turn with all three reference readings | 6 | 3 |
-| Scripted solver on those readings | 30 | 30 |
+Five of the six complete 3B answers still gave `"A"` literally. Its one operation array also evaluated to the first input on all 49 grid points. All six complete 7B answers gave operation arrays. One generic answer copied the worked absolute-difference example exactly. Two reference replays gave `["sub","A","B"]`, even though both hypotheses described wrapping modulo seven and named the correct offset. No revised tree matched its target across the full grid. The 7B replay gained three correct predictions over the original, whereas the 3B replay lost three. These are exploratory observations on three reused targets with one seed each.
 
-The Q4_K_M models received identical target machines, probe pools, held-out inputs, sampling seeds, arm order and note text. The llama.cpp build, chat template, grammar, temperature, context and token limits matched. The three replay prompts also matched byte for byte. All 60 autonomous 7B predictions were valid. All nine 7B answers, including the replays, submitted the rule `A`.
+The revised 3B controls and replays took 15 minutes 35 seconds and 1 minute 6 seconds, respectively. The 7B controls and replays took 25 minutes 51 seconds and 2 minutes 49 seconds. The reruns used development compute and charged zero hours to calibration.
 
-Every autonomous 7B expert session spent its three probes repeating the same input, `(1,0)`. The controller accepted all 7B tool requests. Supplying the three distinct reference readings still gave 7B only 3/30, with scores of 0/10, 0/10 and 3/10. Changing model size alone did not improve the observed scores on these targets. Three targets are too few to rank the models generally. [7B actions, answers and independent scoring inputs](7b-control-preflight.json) · [3B comparison records](constrained-control-preflight.json)
+## What happened during exploration
 
-The 7B controls took 15 minutes 36 seconds of development compute including setup. The replays took a further 2 minutes 25 seconds. The 7B server reached 7.69 GiB peak resident memory on two CPU threads in an environment capped at 8 GiB. This was a CPU-only measurement on this host. Calibration used zero additional hours for the comparison.
+Each model received the same three linear targets, matched seeds, note text, arm order and ten held-out inputs per target. The original 3B expert sessions each missed at least one of the three reference readings. The original 7B expert sessions each spent all three probes on the same input, `(1,0)`. The controller accepted all 7B tool requests. During the separate reference replays, each model received the expert note and all three correct readings in a fresh final turn. A scripted solver given those readings scored 30/30. [Original 3B records](constrained-control-preflight.json) · [Original 7B records](7b-control-preflight.json)
+
+The original 7B controls took 15 minutes 36 seconds of development compute including setup. The replays took a further 2 minutes 25 seconds. The 7B server reached 7.69 GiB peak resident memory on two CPU threads in an environment capped at 8 GiB. This was a CPU-only measurement on this host.
 
 ## What the earlier development run measured
 
@@ -52,6 +49,13 @@ The old difficulty screen charged **5,977 seconds (1.66 hours)** against the 120
 
 ## Reproduction and review
 
-Run `python -m cogos.report reports/published-development` from the repository root to recompute the original scores. The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The fresh control data records its own configuration and allocation hashes. The 150-session scripted fixture and 77 passing software tests cover the runner, scoring and interruption handling. [Post-merge CI for the original report](https://github.com/iam-dev/CogOS/actions/runs/51115028046)
+Run these commands from the repository root. The first checks the paired comparison against the published raw answers and target coefficients. The second verifies all 120 published scores from the earlier development phase.
 
-The original scores warrant keeping calibration paused. Establish whether a revised readout produces faithful expression trees and accurate held-out predictions on fresh development targets before calibration. A promising candidate would still need the prespecified 30-pair difficulty screen, padding check, timing calibration, diagnostic and power analysis. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)
+```sh
+python -m reports.check_final_format
+python -m cogos.report reports/published-development
+```
+
+The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The control records include their configuration and allocation hashes. The revised software passed 78 tests, including a regression test for final field order and the worked example. The scripted fixture completed all 150 sessions. [Original post-merge CI](https://github.com/iam-dev/CogOS/actions/runs/51115028046) · [Final-format change and CI](https://github.com/iam-dev/CogOS/pull/2/checks)
+
+Evidence for calibration would require a candidate that can predict held-out outputs with the expert readings on fresh development targets. The prespecified 30-pair difficulty screen, padding check, timing calibration, independent diagnostic and power analysis follow that decision. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)

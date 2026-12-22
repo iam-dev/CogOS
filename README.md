@@ -48,7 +48,7 @@ Probe pools, hidden test inputs and seeds are matched across the relevant arms. 
 
 ## Design and evidence
 
-The 3B model scored 5/30 with generic advice and 5/30 with expert advice on three development targets. The 7B model scored 3/30 in both conditions on the same targets. Calibration is paused. [Pilot report](reports/pilot-report.md)
+Calibration is paused. When asked to write a hypothesis and rule before predicting, Qwen2.5 3B scored 1/30 with generic advice and 3/30 with expert advice. Qwen2.5 7B scored 2/30 in both conditions on the same three targets. Three of six autonomous answers per model hit the token limit. The pilot report compares both formats and distinguishes the models’ written hypotheses, submitted rules and predictions. [Pilot report](reports/pilot-report.md)
 
 - [Research protocol](docs/CogOS-v0.1-rev3.md)
 - [Protocol amendment and approval boundary](docs/CogOS-v0.1-amendment.md)
