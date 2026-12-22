@@ -56,3 +56,5 @@ Probe pools, hidden test inputs and seeds are matched across the relevant arms. 
 The local model uses its own upstream terms. Review them when redistributing model files. The launcher obtains the model from its published GGUF repository. [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) · [Quantized weights](https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF)
 
 [Local-model development report](reports/development.md) · [Scored session records](reports/development-results.json)
+
+Generate the tables and whole-pair intervals from a completed phase with `python -m cogos.report runs/model`. The reader verifies each saved result against its allocation and configuration before computing the report. The phase runner writes progress to `progress.json` and saves per-turn receipts in SQLite. See the [development statistics](reports/development-statistics.md).
