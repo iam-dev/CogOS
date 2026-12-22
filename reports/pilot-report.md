@@ -1,8 +1,14 @@
 # CogOS v0.1 pilot report
 
-**Keep calibration paused on both tested configurations.** CogOS runs the Unknown World experiment locally on Linux. On the same three target machines, Qwen2.5 3B scored 5/30 with either generic or expert advice. Qwen2.5 7B scored 3/30 with either kind of advice. Both produced well-formed predictions. Neither recovered a correct rule.
+**Keep calibration paused on both tested configurations.** CogOS runs the Unknown World experiment locally on Linux. On the same three target machines, Qwen2.5 3B scored 5/30 with either generic or expert advice. Qwen2.5 7B scored 3/30 with either kind of advice. These were well-formed predictions generated before either model could write its hypothesis. The structured rule field gave a misleading account of what the models expressed in prose.
 
-## What the 3B model did
+## Reading the original rule field
+
+All 18 original final answers contained the structured rule `"A"`. None of their written hypotheses identified the first input as the rule. The grammar allowed nested arithmetic arrays, but once the decoder opened a quote at the root of `rule`, it could only complete `"A"` or `"B"`. The final turn supplied no worked example. It also required all ten predictions before the hypothesis and tree. The test inputs first appeared on that final turn, after tool use had ended. The repeated `A` is a format-confounded observation. The original prediction scores still measure the outputs actually submitted.
+
+The 7B reference replays show the distinction directly. On target 1 the prose gave `(2A − 3B + 4) mod 7`. The offset was correct and both slopes were wrong. On target 3 it gave `(2A − B + 3) mod 7`, which agrees with the target on **all 49 inputs**. That answer also submitted the tree `"A"` and scored only **3/10** on its earlier predictions. [Original 7B responses, readings and coefficients](7b-control-preflight.json)
+
+## Original 3B results
 
 | Prediction condition | Correct | What the model received |
 |---|---:|---|
@@ -13,7 +19,7 @@
 
 The six autonomous sessions used three fresh linear targets, one matched sampling seed per target, and ten held-out inputs. Every session returned ten valid predictions and the same structured rule, `A`, meaning the output equals the first input. No expert session collected all three prescribed readings. Supplying those readings in a fresh final turn still yielded `A` on all three targets. A uniform guess has expected accuracy of 14.29%. This small sample cannot establish a transfer effect or identify which model size would succeed. [Per-target results and model responses](constrained-control-preflight.json)
 
-## Matched 7B comparison
+## Original matched 7B comparison
 
 | Condition | 3B correct / 30 | 7B correct / 30 |
 |---|---:|---:|
@@ -46,6 +52,6 @@ The old difficulty screen charged **5,977 seconds (1.66 hours)** against the 120
 
 ## Reproduction and review
 
-Run `python -m cogos.report reports/published-development` from the review branch to recompute the original scores. The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The fresh control data records its own configuration and allocation hashes. The 150-session scripted fixture and 77 passing software tests cover the runner, scoring and interruption handling. [Review branch and CI](https://github.com/iam-dev/CogOS/pull/1)
+Run `python -m cogos.report reports/published-development` from the repository root to recompute the original scores. The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The fresh control data records its own configuration and allocation hashes. The 150-session scripted fixture and 77 passing software tests cover the runner, scoring and interruption handling. [Post-merge CI for the original report](https://github.com/iam-dev/CogOS/actions/runs/51115028046)
 
-Both tested models struggled even when given sufficient reference readings. A revised setup should demonstrate correct rule recovery on fresh development targets before calibration. A promising candidate would still need the prespecified 30-pair difficulty screen, padding check, timing calibration, diagnostic and power analysis. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)
+The original scores warrant keeping calibration paused. Establish whether a revised readout produces faithful expression trees and accurate held-out predictions on fresh development targets before calibration. A promising candidate would still need the prespecified 30-pair difficulty screen, padding check, timing calibration, diagnostic and power analysis. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)
