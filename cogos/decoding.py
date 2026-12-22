@@ -37,9 +37,8 @@ def prediction_grammar(count):
     if type(count) is not int or count < 1:
         raise ValueError("prediction request must contain at least one test input")
     predictions = ' "," '.join(["[0-6]"] * count)
-    return (r'root ::= "{\"predictions\":[" ' + predictions +
-            r' "],\"hypothesis\":" hypothesis ",\"rule\":" expr "}"'
-            + "\n" + _HYPOTHESIS + _ARITHMETIC)
+    return (r'root ::= "{\"hypothesis\":" hypothesis ",\"rule\":" expr ",\"predictions\":[" '
+            + predictions + r' "]}"' + "\n" + _HYPOTHESIS + _ARITHMETIC)
 
 
 def grammar_for(view):
