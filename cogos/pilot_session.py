@@ -12,6 +12,9 @@ from .pilot_protocol import FINAL, TOOLS, machine_view
 from .world import evaluate
 
 
+WATCHDOG_REASONS = {"watchdog expired", "session watchdog expired"}
+
+
 class PhaseInterrupted(RuntimeError):
     """Stop the allocation without manufacturing a score or launching another arm."""
 
@@ -98,6 +101,12 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
         raise PhaseInterrupted(f"{run}: {state['reason']}")
     if state["status"] in {"quarantined", "cancelled"}:
         raise ValueError(f"{run} is {state['status']}")
+    # Covers a crash before interrupt_run and checkpoints from older runners.
+    for key, turn in state["turns"].items():
+        if turn["state"] == "missing" and turn.get("reason") not in WATCHDOG_REASONS:
+            reason = f"{key} consumed without a durable receipt: {turn.get('reason', 'unknown cause')}"
+            controller.stop_run(db, run, "failed", reason)
+            raise PhaseInterrupted(f"{run}: {reason}")
     started = state["deadline"] - limits["seconds"]
     history, observations = [], []
     probes_left = probes
@@ -231,7 +240,6 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
     ended = final_finished if final_finished is not None else min(state["ended"], state["deadline"])
     wall = max(0, ended - started)
     lost = [turn for turn in state["turns"].values() if turn["state"] == "missing"]
-    watchdog_reasons = {"watchdog expired", "session watchdog expired"}
     row = dict(phase=pair["phase"], pair_id=pair["pair_id"], seed=seed, arm=arm,
                family=pair["family"], backend=config["backend"], mode=config["backend"],
                manifest_digest=manifest, snapshot_digest=digest, status=status,
@@ -241,7 +249,7 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
                restore_tokens=restored_tokens, total_input_tokens=inputs_total, total_output_tokens=outputs_total,
                elapsed_seconds=wall, inference_seconds=elapsed, remaining=state["remaining"],
                missing_turns=len(lost),
-               infrastructure_missing_turns=sum(t.get("reason") not in watchdog_reasons for t in lost),
+               infrastructure_missing_turns=sum(t.get("reason") not in WATCHDOG_REASONS for t in lost),
                rejected_turns=sum(t["state"] == "rejected" for t in state["turns"].values()))
     if note is not None:
         import hashlib

@@ -80,21 +80,52 @@ class PilotInterruptionTests(unittest.TestCase):
                 pilot.run_phase(self.cfg)
         self.assertEqual(controller.inspect_run(self.db, lost), state)
 
-    def test_lost_tool_reservation_recovers_without_renewing_limits(self):
+    def test_lost_tool_turn_blocks_phase_on_immediate_restart(self):
         with patch.object(inference, "infer", side_effect=ConnectionRefusedError("server unavailable")):
             with self.assertRaisesRegex(pilot_session.PhaseInterrupted, "server unavailable"):
-                self.session()
-        before = controller.inspect_run(self.db, self.run)
-        self.assertEqual(before["status"], "active")
-        self.assertEqual(before["turns"]["turn-0"]["state"], "missing")
+                pilot.run_phase(self.cfg)
+        progress_path = self.root / "development/progress.json"
+        progress = json.loads(progress_path.read_text())
+        self.assertEqual(progress["completed_sessions"], 0)
+        self.assertEqual(progress["total_sessions"], 150)
+        lost = progress["interrupted_session"]
+        run = f"{lost['pair_id']}/{lost['seed']}/{lost['arm']}"
+        before = controller.inspect_run(self.db, run)
+        turn = before["turns"]["turn-0"]
+        self.assertFalse(turn["limits"]["final"])
+        self.assertEqual(turn["state"], "missing")
         self.assertEqual(before["remaining"]["calls"], self.cfg["calls"] - 1)
         self.assertEqual(before["remaining"]["probes"], 5)
-        row = self.session()
-        self.assertEqual(row["status"], "completed")
-        self.assertEqual(row["infrastructure_interruptions"], 1)
-        after = controller.inspect_run(self.db, self.run)
-        self.assertEqual(after["deadline"], before["deadline"])
-        self.assertEqual(after["turns"]["turn-0"], before["turns"]["turn-0"])
+        with patch.object(inference, "infer") as dispatch:
+            with self.assertRaisesRegex(pilot_session.PhaseInterrupted, "server unavailable"):
+                pilot.run_phase(self.cfg)
+        dispatch.assert_not_called()
+        self.assertEqual(controller.inspect_run(self.db, run), before)
+        self.assertEqual(json.loads(progress_path.read_text())["completed_sessions"], 0)
+        self.assertFalse((self.root / "development/results.json").exists())
+
+    def test_unreported_tool_dispatch_loss_is_terminal(self):
+        class Crash(BaseException):
+            pass
+
+        with patch.object(inference, "infer", side_effect=Crash), self.assertRaises(Crash):
+            self.session()
+        with patch.object(inference, "infer") as dispatch:
+            with self.assertRaisesRegex(pilot_session.PhaseInterrupted, "durable receipt"):
+                self.session()
+        dispatch.assert_not_called()
+        state = controller.inspect_run(self.db, self.run)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["turns"]["turn-0"]["state"], "missing")
+
+    def test_pre_dispatch_failure_can_resume_before_deadline(self):
+        with patch.object(inference, "format_request", side_effect=OSError("server unavailable")):
+            with self.assertRaises(pilot_session.PhaseInterrupted):
+                self.session()
+        before = controller.inspect_run(self.db, self.run)
+        self.assertEqual(before["turns"], {})
+        self.assertEqual(self.session()["answer_status"], "valid")
+        self.assertEqual(controller.inspect_run(self.db, self.run)["deadline"], before["deadline"])
 
     def test_outage_without_dispatch_cannot_turn_into_a_watchdog_score(self):
         with patch.object(inference, "format_request", side_effect=TimeoutError("loopback read timed out")):
@@ -202,10 +233,11 @@ class PilotInterruptionTests(unittest.TestCase):
 
     def test_malformed_final_belongs_to_model(self):
         complete = inference.FixtureBackend.complete
+        truncated = '{"predictions":[0,1,2,3,4,5,6,0,1,2],"hypothesis":"example","rule":["add",'
         def malformed(backend, req, timeout):
             result = complete(backend, req, timeout)
             if "test_inputs" in json.loads(req["view_json"]):
-                result["text"] = "I do not know."
+                result.update(text=truncated, stop_type="limit")
             return result
         with patch.object(inference.FixtureBackend, "complete", malformed):
             row = self.session()

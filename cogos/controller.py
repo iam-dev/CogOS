@@ -320,8 +320,8 @@ def recover(db, run: str) -> dict:
 def interrupt_run(db, run, reason, *, terminal=False, scoring=False):
     """Journal an observed infrastructure fault without granting another attempt or deadline.
 
-    A lost final dispatch is unscorable and cannot be reissued. A pre-dispatch fault or a
-    lost tool turn can resume under its original limits, after the backend is available.
+    A consumed inference turn without a durable receipt makes the allocation incomplete.
+    A pre-dispatch fault can resume under the original limits and deadline.
     """
     with _transaction(db) as conn:
         now = time.time()
@@ -329,14 +329,13 @@ def interrupt_run(db, run, reason, *, terminal=False, scoring=False):
         ledger.require_integrity()
         state = ledger.state
         pending = ledger.pending()
-        final_lost = pending is not None and ledger.turns[pending]['limits']['final']
         state.setdefault('infrastructure_events', []).append({
             'time': now, 'reason': reason, 'request': pending,
             'remaining': state['remaining'].copy(),
         })
         if pending is not None:
             ledger.miss(pending, now, reason)
-        if terminal or final_lost or (state['status'] == 'expired' and not scoring):
+        if terminal or pending is not None or (state['status'] == 'expired' and not scoring):
             ledger.finish('failed', reason, now)
         elif state['status'] == 'active':
             state['interruption_pending'] = reason
