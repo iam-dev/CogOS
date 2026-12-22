@@ -1,0 +1,58 @@
+# CogOS v0.1
+
+CogOS is a Linux research application for testing whether a local language model can use the results of one investigation to do better on another. It runs the **Unknown World** experiment. A model probes a simulated machine, predicts unseen outputs and saves its explanation. Fresh sessions receive different combinations of its observations, explanation and selected advice.
+
+## Run locally
+
+Use Python 3.12 or later and run these commands from the checkout.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+python -m unittest discover -v
+python -m cogos.pilot --config configs/fixture.json --phase development
+```
+
+The fixture uses a scripted investigator to exercise the controller, simulator and analysis. Its scores are for software verification. Run the model backend for research measurements.
+
+### Local model
+
+On Linux x86_64 the following command fetches a pinned llama.cpp binary and a 4-bit Qwen2.5 3B model, verifies both checksums and starts an inference server on your loopback interface. Allow approximately 2.2 GB of free disk space. Keep this terminal open during inference.
+
+```sh
+./scripts/start-local-model.sh
+```
+
+From another terminal, activate the Python environment and run:
+
+```sh
+python -m cogos.pilot --config configs/local.json --phase development
+```
+
+The configuration records the model, backend, seed allocation and resource limits. Set CPU metadata for the machine actually running inference. Keep research output outside the checkout's tracked files. Use fresh run directories for new configurations.
+
+## What the arms measure
+
+| Arm | What the model receives |
+|---|---|
+| R1 | Raw observations from its source investigation |
+| R2 | The same observations plus its saved conclusion |
+| R3 | Its saved conclusion alone |
+| T0 | Tactics chosen from a fixed catalog by a selector blinded to the source |
+| T1 | Generic advice |
+| T2 | Tactics selected using the sealed source evidence |
+| T3 | Expert-selected tactics from the same catalog |
+
+Probe pools, hidden test inputs and seeds are matched across the relevant arms. T2 versus T1 tests the predictive value of selected advice over generic advice. T2 versus T0 is the diagnostic for the additional contribution from seeing the source evidence. Confirmatory evaluation requires review of pilot results.
+
+## Design and evidence
+
+- [Research protocol](docs/CogOS-v0.1-rev3.md)
+- [Protocol amendment and approval boundary](docs/CogOS-v0.1-amendment.md)
+- [Engineering implementation plan](docs/CogOS-v0.1-pilot-plan.md)
+- [Hardware smoke measurement](reports/hardware-smoke.json)
+
+The local model uses its own upstream terms. Review them when redistributing model files. The launcher obtains the model from its published GGUF repository. [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) · [Quantized weights](https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF)
+
+[Local-model development report](reports/development.md) · [Scored session records](reports/development-results.json)
