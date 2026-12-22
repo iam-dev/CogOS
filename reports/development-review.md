@@ -21,3 +21,22 @@ The T2 versus T1 difference was −8 percentage points over scheduled prediction
 The original linear calibration was paused after 76 of 180 sessions. The recorded difficulty-phase compute charge was 5,977 seconds, including startup. No completed eligibility decision exists for that screen. New decoding and failure semantics require a fresh development allocation before evaluating a new configuration.
 
 Recreate the development statistics from the included records with `python -m cogos.report reports/published-development`.
+
+## Fresh controls with constrained decoding
+
+**Recommendation. Keep calibration paused on the 3B configuration.** On three fresh target machines, both the generic and expert sessions produced 30 valid predictions and got five right (16.7%). The uniform-guess reference is 14.3%. These three machines and one sampling seed per machine give a development check. The protocol’s eligibility decision requires 30 pairs and three matched seeds per pair.
+
+| Linear target | Generic advice, correct / 10 | Expert advice, correct / 10 | Expert final turn with reference readings, correct / 10 |
+|---|---:|---:|---:|
+| 1 | 1 | 2 | 2 |
+| 2 | 3 | 2 | 2 |
+| 3 | 1 | 1 | 2 |
+| **Total** | **5 / 30** | **5 / 30** | **6 / 30** |
+
+Each autonomous session had the same target, test inputs and sampling seed as its counterpart. The three pairs and the six-session order were saved before inference. All six sessions completed. The controller rejected 11 tool requests. All six final answers reported the rule `A`, meaning the output equals the first input. That rule matched just 7 of the 49 input combinations on each machine.
+
+The expert note specified three probe coordinates. None of the three expert sessions collected all three. To test whether probe choice explained the low scores, an exploratory replay supplied the three correct simulator readings in a fresh final turn for each target, keeping the expert note, sampling seed and test order. All three replays again reported `A`. With exactly the same readings, the scripted reference solver got 30 of 30 predictions right. The model struggled to apply sufficient evidence even when it was given the prescribed observations.
+
+The six sessions used 9 minutes 29 seconds of development compute including setup. The three replays took a further 63 seconds. These runs used the pinned 4-bit Qwen2.5 3B on CPU. The historical screen remains paused at 76 of 180 sessions. Difficulty eligibility, the transfer effect and the required sample size remain undetermined. A candidate model or prompt should first show on fresh development targets that it can use the expert note and recover the rule before committing calibration hours.
+
+The machine-readable records include the allocated inputs, hidden coefficients for independent rescoring, model predictions, accepted and rejected actions, rule scores, and the exploratory replays. [Download the records](constrained-control-preflight.json)
