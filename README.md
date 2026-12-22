@@ -48,6 +48,8 @@ Probe pools, hidden test inputs and seeds are matched across the relevant arms. 
 
 ## Design and evidence
 
+The 3B model scored 5/30 with generic advice and 5/30 with expert advice on three fresh development targets. Calibration is paused. [Pilot report](reports/pilot-report.md)
+
 - [Research protocol](docs/CogOS-v0.1-rev3.md)
 - [Protocol amendment and approval boundary](docs/CogOS-v0.1-amendment.md)
 - [Engineering implementation plan](docs/CogOS-v0.1-pilot-plan.md)
