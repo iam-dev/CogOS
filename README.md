@@ -48,7 +48,7 @@ Probe pools, hidden test inputs and seeds are matched across the relevant arms. 
 
 ## Design and evidence
 
-The 3B model scored 5/30 with generic advice and 5/30 with expert advice on three development targets. The 7B model scored 3/30 in both conditions on the same targets. Calibration is paused. [Pilot report](reports/pilot-report.md)
+Calibration is paused. When asked to write a hypothesis and rule before predicting, Qwen2.5 3B scored 1/30 with generic advice and 3/30 with expert advice. Qwen2.5 7B scored 2/30 in both conditions on the same three targets. Three of six autonomous answers per model hit the token limit. The pilot report compares both formats and distinguishes the models’ written hypotheses, submitted rules and predictions. [Pilot report](reports/pilot-report.md)
 
 - [Research protocol](docs/CogOS-v0.1-rev3.md)
 - [Protocol amendment and approval boundary](docs/CogOS-v0.1-amendment.md)
@@ -68,10 +68,10 @@ The directory contains the original configuration, machine allocation, result ro
 
 ### Testing the constrained decoder
 
-The review branch applies a llama.cpp grammar to tool actions, catalog selections, and final predictions. The controller still checks permissions, arithmetic limits and the requested input pool. See the [scoring audit](reports/development-review.md) and [local-model format check](reports/constrained-format-smoke.json).
+CogOS applies a llama.cpp grammar to tool actions, catalog selections, and final predictions. The controller still checks permissions, arithmetic limits and the requested input pool. See the [scoring audit](reports/development-review.md) and [local-model format check](reports/constrained-format-smoke.json).
 
 Start fresh development runs in a new `run_dir`. The configuration fingerprint includes the decoder, and old results retain their original fingerprint. If inference infrastructure fails, check `progress.json` for the session and error, then inspect its checkpoint before resuming. Uncertain dispatched turns remain charged. Use the sealed manifest when analyzing a phase so missing allocations and infrastructure failures are visible.
 
 A backend outage before dispatch can resume within the session's original deadline. A lost dispatched tool or final turn makes the phase incomplete. The runner stops at that session on restart and keeps the original charge. If the original deadline passes during an outage, preserve the run directory and record the interruption. The current protocol has no replacement-pair rule. Any fresh allocation needs its own directory, independent seeds and an accounting of the hours already spent.
 
-The final answer is scored as one JSON document. If generation reaches the token cap before the closing brace, the row records an invalid answer even if the predictions appeared earlier in the response.
+The final answer is scored as one JSON document. If generation reaches the token cap before the closing brace, the row records an invalid answer regardless of which fields were complete.

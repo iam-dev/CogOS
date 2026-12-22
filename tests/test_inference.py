@@ -86,6 +86,19 @@ class InferenceTests(unittest.TestCase):
         expected = {ids for k in (1, 2, 3) for ids in itertools.permutations(arms.CATALOG, k)}
         self.assertEqual(decoded, expected)
 
+    def test_final_order_and_worked_expression(self):
+        from cogos import decoding, pilot_protocol, world
+        view = {"test_inputs": [[0, 0], [1, 2]]}
+        root = decoding.grammar_for(view).splitlines()[0]
+        self.assertLess(root.index("hypothesis"), root.index("rule"))
+        self.assertLess(root.index("rule"), root.index("predictions"))
+        final = json.loads(pilot_protocol.fixture_response(view, 1))
+        self.assertEqual(list(final), ["hypothesis", "rule", "predictions"])
+        example = '["abs",["sub","A","B"]]'
+        self.assertIn(example, pilot_protocol.FINAL)
+        self.assertEqual(world.evaluate(json.loads(example), 2, 5), 3)
+        self.assertNotIn(example, pilot_protocol.TOOLS)
+
     def test_final_array_has_one_slot_per_input_and_shared_expression_arity(self):
         from cogos import decoding, world
         predictions = decoding.grammar_for({"test_inputs": [[0, 0]] * 10})

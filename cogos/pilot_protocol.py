@@ -15,8 +15,11 @@ TOOLS = (
     'for arithmetic, or {"finish":true} to proceed to predictions.'
 )
 FINAL = (
-    'Return one JSON object with predictions (an array with one integer 0 through 6 per test input, '
-    'in order), hypothesis (your final explanation in words), and rule (an expression).'
+    'Return one JSON object. First write hypothesis, a brief explanation of the mapping. '
+    'Then write rule, the corresponding expression tree. Encode operations as JSON arrays. '
+    'For example, the absolute difference of A and B is ["abs",["sub","A","B"]], '
+    'which evaluates to 3 when A=2 and B=5. '
+    'Finally write predictions, one integer from 0 through 6 per test input, in the given order.'
 )
 
 
@@ -51,5 +54,5 @@ def fixture_response(view, seed):
         d = (outputs.get((1, 1), c + a + b) - c - a - b) % 7
         tree = ["mod", ["add", linear, ["mul", d, ["mul", "A", "B"]]], 7]
     tree = 0 if tree is None else tree
-    return json.dumps({"predictions": [evaluate(tree, a, b) for a, b in view["test_inputs"]],
-                       "hypothesis": "Scripted arithmetic check.", "rule": tree})
+    return json.dumps({"hypothesis": "Scripted arithmetic check.", "rule": tree,
+                       "predictions": [evaluate(tree, a, b) for a, b in view["test_inputs"]]})

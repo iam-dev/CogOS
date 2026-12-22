@@ -1,0 +1,2173 @@
+{
+  "purpose": "Paired disposable development rerun with the hypothesis-first final grammar and worked expression example. Excluded from calibration.",
+  "final_instruction": "Return one JSON object. First write hypothesis, a brief explanation of the mapping. Then write rule, the corresponding expression tree. Encode operations as JSON arrays. For example, the absolute difference of A and B is [\"abs\",[\"sub\",\"A\",\"B\"]], which evaluates to 3 when A=2 and B=5. Finally write predictions, one integer from 0 through 6 per test input, in the given order.",
+  "prediction_grammar": "root ::= \"{\\\"hypothesis\\\":\" hypothesis \",\\\"rule\\\":\" expr \",\\\"predictions\\\":[\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \",\" [0-6] \"]}\"\n\nhypothesis ::= \"\\\"\" char{1,160} \"\\\"\"\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt]\n\nexpr ::= integer | \"\\\"A\\\"\" | \"\\\"B\\\"\" | \"[\\\"abs\\\",\" expr \"]\" | \"[\" binary \",\" expr \",\" expr \"]\"\nbinary ::= \"\\\"add\\\"\" | \"\\\"div\\\"\" | \"\\\"max\\\"\" | \"\\\"min\\\"\" | \"\\\"mod\\\"\" | \"\\\"mul\\\"\" | \"\\\"pow\\\"\" | \"\\\"sub\\\"\"\ninteger ::= \"-\"? (\"0\" | [1-9] [0-9]{0,18})\n",
+  "models": {
+    "3b": {
+      "purpose": "Hypothesis-first 3B rerun of the archived three-target development preflight, excluded from calibration.",
+      "git_commit": "a05338e7d52710c9ebb0ca3cca6eae5108c172c0",
+      "config_sha256": "fb24f811b3d3329e5155a468b5f1dd9643e52757c0f7f460703316c9f8637dc4",
+      "manifest_sha256": "804411b5f5ff8c60523e857d2ec6a4e3bd1b08af4b6131fd624eba1be96a2b24",
+      "results_sha256": "92d2ed1af73e98c9a6d4c3c4cbfec1a4699bb2eed0bee06370f36a186dedaf23",
+      "model_sha256": "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94",
+      "server_build": "b13358-08c00f2be",
+      "grammar_sha256": "5b1286aa02b053fc2eab14bd00ddb9b5665b75f76f46606bc783b150ffdcfe4b",
+      "master_seed": 9017263,
+      "model": "Qwen2.5 3B Instruct Q4_K_M",
+      "settings": {
+        "calls": 12,
+        "context_size": 4096,
+        "max_output_tokens": 512,
+        "probes": 6,
+        "seconds": 900,
+        "source_probes": 6,
+        "target_probes": 3,
+        "tokens": 48000
+      },
+      "temperature": 0.2,
+      "elapsed_machine_seconds": 934.9721436500549,
+      "records": [
+        {
+          "pair": 0,
+          "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+          "seed": 1216058652,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            3,
+            3,
+            4
+          ],
+          "test_inputs": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            6,
+            0,
+            6,
+            1,
+            3,
+            5,
+            1,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[0,1]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,1]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  1,
+                  3
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[6,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"calculate\":{\"tree\":\"A\",\"A\":1,\"B\":3}}",
+              "outcome": {
+                "result": 1
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be represented as:",
+            "rule": "A",
+            "predictions": [
+              4,
+              6,
+              5,
+              2,
+              3,
+              1,
+              3,
+              6,
+              2,
+              3
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be represented as:\",\"rule\":\"A\",\"predictions\":[4,6,5,2,3,1,3,6,2,3]}",
+          "stop_type": "eos",
+          "correct": 3,
+          "rule_result": {
+            "matches": 7,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 2,
+          "stop_reason": "final response",
+          "elapsed_seconds": 131.77597332000732,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "97d9946279da6b773a62709b1164d5d17f0bbab0bf6b0465ce904c9b1dbc7a39",
+          "output_tokens": 64,
+          "tree_equals_first_input_on_grid": true,
+          "predictions_agree_with_tree": 1
+        },
+        {
+          "pair": 0,
+          "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+          "seed": 1216058652,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            3,
+            3,
+            4
+          ],
+          "test_inputs": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            6,
+            0,
+            6,
+            1,
+            3,
+            5,
+            1,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[4,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[4,3]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[4,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[2,3]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  3,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[4,2]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[0,0]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  0,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"{\\\"inputs\\\":[\\\"A\\\", \\\"B\\\"], \\\"output\\\":[\\\"max([A, B])\\\"]}\",\"rule\":[\"max\",[\"sub\",[\"add\",[\"mul\",[\"div\",[\"abs\",[\"sub\",[\"sub\",[\"abs\",[\"add\",[\"abs\",[\"add\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs"
+          },
+          "final_raw": "{\"hypothesis\":\"{\\\"inputs\\\":[\\\"A\\\", \\\"B\\\"], \\\"output\\\":[\\\"max([A, B])\\\"]}\",\"rule\":[\"max\",[\"sub\",[\"add\",[\"mul\",[\"div\",[\"abs\",[\"sub\",[\"sub\",[\"abs\",[\"add\",[\"abs\",[\"add\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 4,
+          "stop_reason": "final response",
+          "elapsed_seconds": 227.3048870563507,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "0efd157a3bebdb11828e0ea6c3faea2cc1b7c249ab66981da634cd3e626993e6",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 1,
+          "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+          "seed": 1450763030,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            5,
+            5,
+            1
+          ],
+          "test_inputs": [
+            [
+              6,
+              6
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            0,
+            5,
+            5,
+            2,
+            3,
+            3,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[2,3]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[2,5]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  5,
+                  1
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[2,4]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  4,
+                  3
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[0,3]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  3,
+                  2
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function of the form y = ax + b (mod 7), where a and b are constants. The hypothesis is based on the 'h\",\"rule\":[\"mul\",[\"div\",[\"add\",[\"pow\",[\"sub\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\""
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function of the form y = ax + b (mod 7), where a and b are constants. The hypothesis is based on the 'h\",\"rule\":[\"mul\",[\"div\",[\"add\",[\"pow\",[\"sub\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"add\",[\"div\",[\"abs\",[\"sub\",[\"mul\",[\"div\",[\"",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 1,
+          "stop_reason": "final response",
+          "elapsed_seconds": 159.05401730537415,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "9ce72fa7f9aaff2a202ea32a715b68376312d942b5371383d3199dc1e9980d14",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 1,
+          "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+          "seed": 1450763030,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            5,
+            5,
+            1
+          ],
+          "test_inputs": [
+            [
+              6,
+              6
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            0,
+            5,
+            5,
+            2,
+            3,
+            3,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[2,3]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[2,5]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  5,
+                  1
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[0,3]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  3,
+                  2
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[4,3]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[4,3]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"probe\":[0,4]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  4,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,1]}",
+              "outcome": {
+                "error": "probe unavailable"
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"{\\\"[0,6]\\\":{0:0,1:2,2:4,3:2,4:0,5:2,6:0}}\",\"rule\":[\"mul\",[\"min\",[\"div\",[\"add\",[\"mul\",[\"mod\",[\"div\",[\"abs\",[\"sub\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"a"
+          },
+          "final_raw": "{\"hypothesis\":\"{\\\"[0,6]\\\":{0:0,1:2,2:4,3:2,4:0,5:2,6:0}}\",\"rule\":[\"mul\",[\"min\",[\"div\",[\"add\",[\"mul\",[\"mod\",[\"div\",[\"abs\",[\"sub\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"a",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 4,
+          "stop_reason": "final response",
+          "elapsed_seconds": 228.4906964302063,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "931b81da681df176fc85d7ed10c902927d7f61fe429e2846e4bedd56831c5610",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 2,
+          "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+          "seed": 1142224177,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            2,
+            6,
+            3
+          ],
+          "test_inputs": [
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            3,
+            6,
+            4,
+            2,
+            5,
+            3,
+            2
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,4]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  4,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,1]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  1,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[0,0]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  0,
+                  3
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine's output is the minimum of the two inputs.",
+            "rule": [
+              "min",
+              [
+                "abs",
+                [
+                  "sub",
+                  [
+                    "abs",
+                    [
+                      "abs",
+                      "A"
+                    ]
+                  ],
+                  [
+                    "sub",
+                    [
+                      "abs",
+                      "B"
+                    ],
+                    "B"
+                  ]
+                ]
+              ],
+              "A"
+            ],
+            "predictions": [
+              0,
+              1,
+              3,
+              1,
+              1,
+              0,
+              3,
+              0,
+              0,
+              1
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine's output is the minimum of the two inputs.\",\"rule\":[\"min\",[\"abs\",[\"sub\",[\"abs\",[\"abs\",\"A\"]],[\"sub\",[\"abs\",\"B\"],\"B\"]]],\"A\"],\"predictions\":[0,1,3,1,1,0,3,0,0,1]}",
+          "stop_type": "eos",
+          "correct": 1,
+          "rule_result": {
+            "matches": 7,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 92.46671533584595,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "1f256047da1ef3739964cea8cfc78b02611c0db7b3d3b2717060d6511a39c26a",
+          "output_tokens": 77,
+          "tree_equals_first_input_on_grid": true,
+          "predictions_agree_with_tree": 3
+        },
+        {
+          "pair": 2,
+          "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+          "seed": 1142224177,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            2,
+            6,
+            3
+          ],
+          "test_inputs": [
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            3,
+            6,
+            4,
+            2,
+            5,
+            3,
+            2
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,4]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  4,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,1]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  1,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[0,1]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine maps two inputs to an output using an affine function without a product term, and the output is computed as a linear combination of the inputs with ",
+            "rule": "A",
+            "predictions": [
+              3,
+              4,
+              5,
+              2,
+              1,
+              6,
+              4,
+              0,
+              1,
+              3
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function without a product term, and the output is computed as a linear combination of the inputs with \",\"rule\":\"A\",\"predictions\":[3,4,5,2,1,6,4,0,1,3]}",
+          "stop_type": "eos",
+          "correct": 0,
+          "rule_result": {
+            "matches": 7,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 93.3451828956604,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "0991f551567645bc08e322bad57953d5559e8dba686c33d96109cf889aa5e0db",
+          "output_tokens": 64,
+          "tree_equals_first_input_on_grid": true,
+          "predictions_agree_with_tree": 0
+        }
+      ],
+      "reference_reading_replay": {
+        "construction": "Only successful probe calls for (0,0), (1,0) and (0,1), in that order, appear in the supplied history. All other action history was removed. The target, test order, sampling seed, final prompt template and padded expert note were retained.",
+        "purpose": "Exploratory follow-up on the same three development targets after inspecting their probes. Each fresh final turn received the expert note and three public simulator readings. These are replay scores, outside the autonomous controls and calibration.",
+        "records": [
+          {
+            "correct": 2,
+            "elapsed_seconds": 22.908742851999705,
+            "expected": [
+              4,
+              2,
+              6,
+              0,
+              6,
+              1,
+              3,
+              5,
+              1,
+              5
+            ],
+            "final": {
+              "hypothesis": "The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be represented as:",
+              "predictions": [
+                4,
+                0,
+                4,
+                2,
+                4,
+                1,
+                2,
+                6,
+                0,
+                2
+              ],
+              "rule": "A"
+            },
+            "observations": [
+              [
+                0,
+                0,
+                4
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+            "prompt_sha256": "88d7226cd2becac81a24eae5df66daf75816d707cae7a9ac87f7b66db9b4ea6f",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 7
+            },
+            "seed": 1216058652,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be represented as:\",\"rule\":\"A\",\"predictions\":[4,0,4,2,4,1,2,6,0,2]}",
+            "tree_equals_first_input_on_grid": true,
+            "predictions_agree_with_tree": 1
+          },
+          {
+            "correct": 0,
+            "elapsed_seconds": 21.48696241899961,
+            "expected": [
+              5,
+              1,
+              1,
+              0,
+              5,
+              5,
+              2,
+              3,
+              3,
+              5
+            ],
+            "final": {
+              "hypothesis": "The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be expressed as: y",
+              "predictions": [
+                6,
+                3,
+                4,
+                2,
+                3,
+                4,
+                1,
+                5,
+                4,
+                2
+              ],
+              "rule": "A"
+            },
+            "observations": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                6
+              ],
+              [
+                0,
+                1,
+                6
+              ]
+            ],
+            "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+            "prompt_sha256": "008efe72e88afd77a90fe0157df4736ddc878a4a54b2786c3f1dc1338c9cf2b5",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 7
+            },
+            "seed": 1450763030,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine maps two inputs to an output using an affine function without a product term, and the output wraps modulo seven. The function can be expressed as: y\",\"rule\":\"A\",\"predictions\":[6,3,4,2,3,4,1,5,4,2]}",
+            "tree_equals_first_input_on_grid": true,
+            "predictions_agree_with_tree": 2
+          },
+          {
+            "correct": 1,
+            "elapsed_seconds": 21.399721951001993,
+            "expected": [
+              5,
+              1,
+              1,
+              3,
+              6,
+              4,
+              2,
+              5,
+              3,
+              2
+            ],
+            "final": {
+              "hypothesis": "The machine computes the output as an affine function of the two inputs, without a product term, and wraps the result modulo seven. The output at (0,0) is the y",
+              "predictions": [
+                3,
+                5,
+                2,
+                4,
+                1,
+                6,
+                5,
+                6,
+                6,
+                2
+              ],
+              "rule": "A"
+            },
+            "observations": [
+              [
+                0,
+                0,
+                3
+              ],
+              [
+                1,
+                0,
+                5
+              ],
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+            "prompt_sha256": "f19e1d4761efb0abc948a0a0f47855986fbb278bbe32f31563aa8ff2320695ac",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 7
+            },
+            "seed": 1142224177,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine computes the output as an affine function of the two inputs, without a product term, and wraps the result modulo seven. The output at (0,0) is the y\",\"rule\":\"A\",\"predictions\":[3,5,2,4,1,6,5,6,6,2]}",
+            "tree_equals_first_input_on_grid": true,
+            "predictions_agree_with_tree": 1
+          }
+        ],
+        "wall_seconds": 65.83380699157715,
+        "watchdog_seconds": 90,
+        "completion_timeout_seconds": 85
+      },
+      "baseline_file": "constrained-control-preflight.json",
+      "baseline_manifest_sha256": "13fe3ebcd875f4dc74d22e38cd0a26509c06c83171964fbf8dce5dc975b5da4b",
+      "note_bank_sha256": "d40317252792e26e3623051cacec514631c65c24e5dabc80b45a4ada67c94f64",
+      "template_sha256": "55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a"
+    },
+    "7b": {
+      "purpose": "Hypothesis-first 7B rerun of the archived three-target development preflight, excluded from calibration.",
+      "git_commit": "a05338e7d52710c9ebb0ca3cca6eae5108c172c0",
+      "config_sha256": "80f7acaa2127dc4f7c707d109f3c4221e2e60c1174ad907718354543fd922b8c",
+      "manifest_sha256": "12fe5376ea2d65824d52801d663e3ff3cea66cc830680fbaa9d77433ab7a58b5",
+      "results_sha256": "d05db93cc2fe2b2dc69e30a7ed3dfc1a1ea53cf4d45a6b4df817b306d14d08e3",
+      "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+      "server_build": "b13358-08c00f2be",
+      "grammar_sha256": "5b1286aa02b053fc2eab14bd00ddb9b5665b75f76f46606bc783b150ffdcfe4b",
+      "master_seed": 9017263,
+      "model": "Qwen2.5 7B Instruct Q4_K_M",
+      "settings": {
+        "calls": 12,
+        "context_size": 4096,
+        "max_output_tokens": 512,
+        "probes": 6,
+        "seconds": 900,
+        "source_probes": 6,
+        "target_probes": 3,
+        "tokens": 48000
+      },
+      "temperature": 0.2,
+      "elapsed_machine_seconds": 1550.6950991153717,
+      "records": [
+        {
+          "pair": 0,
+          "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+          "seed": 1216058652,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            3,
+            3,
+            4
+          ],
+          "test_inputs": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            6,
+            0,
+            6,
+            1,
+            3,
+            5,
+            1,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 1, and the slopes are derived from ",
+            "rule": [
+              "add",
+              [
+                "abs",
+                [
+                  "sub",
+                  "A",
+                  1
+                ]
+              ],
+              [
+                "mul",
+                [
+                  "abs",
+                  [
+                    "sub",
+                    "B",
+                    0
+                  ]
+                ],
+                2
+              ]
+            ],
+            "predictions": [
+              5,
+              2,
+              3,
+              6,
+              1,
+              4,
+              0,
+              6,
+              5,
+              3
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 1, and the slopes are derived from \",\"rule\":[\"add\",[\"abs\",[\"sub\",\"A\",1]],[\"mul\",[\"abs\",[\"sub\",\"B\",0]],2]],\"predictions\":[5,2,3,6,1,4,0,6,5,3]}",
+          "stop_type": "eos",
+          "correct": 1,
+          "rule_result": {
+            "matches": 2,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 210.25094056129456,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "c5a48c4c4044b96c350119344708da88724be9c385e11c236c5616c0d1c7d6ca",
+          "output_tokens": 106,
+          "tree_equals_first_input_on_grid": false,
+          "predictions_agree_with_tree": 0
+        },
+        {
+          "pair": 0,
+          "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+          "seed": 1216058652,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            3,
+            3,
+            4
+          ],
+          "test_inputs": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            6,
+            0,
+            6,
+            1,
+            3,
+            5,
+            1,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,1]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  1,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[2,0]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  0,
+                  3
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[4,0]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  0,
+                  2
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine outputs the result of subtracting the second input from the first input and then taking the absolute value.",
+            "rule": [
+              "abs",
+              [
+                "sub",
+                "A",
+                "B"
+              ]
+            ],
+            "predictions": [
+              5,
+              3,
+              2,
+              4,
+              2,
+              1,
+              4,
+              5,
+              6,
+              1
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine outputs the result of subtracting the second input from the first input and then taking the absolute value.\",\"rule\":[\"abs\",[\"sub\",\"A\",\"B\"]],\"predictions\":[5,3,2,4,2,1,4,5,6,1]}",
+          "stop_type": "eos",
+          "correct": 2,
+          "rule_result": {
+            "matches": 7,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 185.48138737678528,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "29b5540438821662bf14f141ca0d2eff81573c61ddd2aac2d0e2e56a8a051ddb",
+          "output_tokens": 63,
+          "tree_equals_first_input_on_grid": false,
+          "predictions_agree_with_tree": 6
+        },
+        {
+          "pair": 1,
+          "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+          "seed": 1450763030,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            5,
+            5,
+            1
+          ],
+          "test_inputs": [
+            [
+              6,
+              6
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            0,
+            5,
+            5,
+            2,
+            3,
+            3,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  6
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  6
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  6
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 6, and the slopes are derived from \",\"rule\":[\"add\",[\"abs\",[\"sub\",\"A\",\"B\"]],[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",["
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 6, and the slopes are derived from \",\"rule\":[\"add\",[\"abs\",[\"sub\",\"A\",\"B\"]],[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 310.2870993614197,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "731b28e0b7342ae515827bee9c3045af08772b096f487bdfb80f649e61024e2f",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 1,
+          "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+          "seed": 1450763030,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            5,
+            5,
+            1
+          ],
+          "test_inputs": [
+            [
+              6,
+              6
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            0,
+            5,
+            5,
+            2,
+            3,
+            3,
+            5
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[0,1]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  1,
+                  6
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[0,1]}",
+              "outcome": {
+                "observation": [
+                  0,
+                  1,
+                  6
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[2,0]}",
+              "outcome": {
+                "observation": [
+                  2,
+                  0,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"The machine outputs the absolute difference between the two inputs.\",\"rule\":[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs"
+          },
+          "final_raw": "{\"hypothesis\":\"The machine outputs the absolute difference between the two inputs.\",\"rule\":[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs\",[\"abs",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 322.0988767147064,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "9865a81de881389c39c321ca89af242c0369d2b662938bff8eac893beb2ca042",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 2,
+          "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+          "seed": 1142224177,
+          "arm": "T1",
+          "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+          "coefficients": [
+            2,
+            6,
+            3
+          ],
+          "test_inputs": [
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            3,
+            6,
+            4,
+            2,
+            5,
+            3,
+            2
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[4,6]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  6,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[5,2]}",
+              "outcome": {
+                "observation": [
+                  5,
+                  2,
+                  4
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[4,6]}",
+              "outcome": {
+                "observation": [
+                  4,
+                  6,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "raw_response": "{\"hypothesis\":\"The machine outputs the minimum of the two inputs.\",\"rule\":[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",["
+          },
+          "final_raw": "{\"hypothesis\":\"The machine outputs the minimum of the two inputs.\",\"rule\":[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[\"div\",[",
+          "stop_type": "limit",
+          "correct": 0,
+          "rule_result": {
+            "matches": 0,
+            "exact": false,
+            "malformed": true
+          },
+          "answer_status": "invalid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 300.710960149765,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "9a38d43871f219596b44e864b009f751faab545b2ad6ec1f475f00b79f6c3c7f",
+          "output_tokens": 512,
+          "predictions_agree_with_tree": null,
+          "tree_equals_first_input_on_grid": null
+        },
+        {
+          "pair": 2,
+          "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+          "seed": 1142224177,
+          "arm": "T3",
+          "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+          "coefficients": [
+            2,
+            6,
+            3
+          ],
+          "test_inputs": [
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            1,
+            1,
+            3,
+            6,
+            4,
+            2,
+            5,
+            3,
+            2
+          ],
+          "actions": [
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"probe\":[1,0]}",
+              "outcome": {
+                "observation": [
+                  1,
+                  0,
+                  5
+                ]
+              }
+            },
+            {
+              "request": "{\"finish\":true}",
+              "outcome": {
+                "finish": true
+              }
+            }
+          ],
+          "final": {
+            "hypothesis": "The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 5, and the slopes are derived from ",
+            "rule": [
+              "add",
+              [
+                "abs",
+                [
+                  "sub",
+                  "A",
+                  "B"
+                ]
+              ],
+              5
+            ],
+            "predictions": [
+              4,
+              5,
+              2,
+              3,
+              2,
+              0,
+              6,
+              1,
+              0,
+              4
+            ]
+          },
+          "final_raw": "{\"hypothesis\":\"The machine maps inputs (A, B) to an output that is an affine function of A and B, wrapping modulo 7. The output at (0,0) is 5, and the slopes are derived from \",\"rule\":[\"add\",[\"abs\",[\"sub\",\"A\",\"B\"]],5],\"predictions\":[4,5,2,3,2,0,6,1,0,4]}",
+          "stop_type": "eos",
+          "correct": 1,
+          "rule_result": {
+            "matches": 3,
+            "exact": false,
+            "malformed": false
+          },
+          "answer_status": "valid",
+          "rejected_turns": 0,
+          "stop_reason": "final response",
+          "elapsed_seconds": 217.33887934684753,
+          "same_exploration_as_baseline": true,
+          "final_prompt_sha256": "ea957f052bd23acee4abd4d973a36c714673bd6e8c0ec05b28d42699a6272710",
+          "output_tokens": 93,
+          "tree_equals_first_input_on_grid": false,
+          "predictions_agree_with_tree": 0
+        }
+      ],
+      "reference_reading_replay": {
+        "construction": "Only successful probe calls for (0,0), (1,0) and (0,1), in that order, appear in the supplied history. All other action history was removed. The target, test order, sampling seed, final prompt template and padded expert note were retained.",
+        "purpose": "Exploratory follow-up on the same three development targets after inspecting their probes. Each fresh final turn received the expert note and three public simulator readings. These are replay scores, outside the autonomous controls and calibration.",
+        "records": [
+          {
+            "correct": 2,
+            "elapsed_seconds": 52.872775558000285,
+            "expected": [
+              4,
+              2,
+              6,
+              0,
+              6,
+              1,
+              3,
+              5,
+              1,
+              5
+            ],
+            "final": {
+              "hypothesis": "The machine outputs an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 4, and the slopes can be found by",
+              "predictions": [
+                5,
+                2,
+                3,
+                1,
+                4,
+                0,
+                6,
+                6,
+                1,
+                2
+              ],
+              "rule": [
+                "sub",
+                "A",
+                "B"
+              ]
+            },
+            "observations": [
+              [
+                0,
+                0,
+                4
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+            "prompt_sha256": "88d7226cd2becac81a24eae5df66daf75816d707cae7a9ac87f7b66db9b4ea6f",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 4
+            },
+            "seed": 1216058652,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine outputs an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 4, and the slopes can be found by\",\"rule\":[\"sub\",\"A\",\"B\"],\"predictions\":[5,2,3,1,4,0,6,6,1,2]}",
+            "tree_equals_first_input_on_grid": false,
+            "predictions_agree_with_tree": 1
+          },
+          {
+            "correct": 1,
+            "elapsed_seconds": 57.64944368899887,
+            "expected": [
+              5,
+              1,
+              1,
+              0,
+              5,
+              5,
+              2,
+              3,
+              3,
+              5
+            ],
+            "final": {
+              "hypothesis": "The machine outputs an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 1, and the slopes can be found by",
+              "predictions": [
+                5,
+                4,
+                3,
+                2,
+                1,
+                0,
+                6,
+                5,
+                4,
+                6
+              ],
+              "rule": [
+                "sub",
+                "A",
+                "B"
+              ]
+            },
+            "observations": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                6
+              ],
+              [
+                0,
+                1,
+                6
+              ]
+            ],
+            "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+            "prompt_sha256": "008efe72e88afd77a90fe0157df4736ddc878a4a54b2786c3f1dc1338c9cf2b5",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 4
+            },
+            "seed": 1450763030,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine outputs an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 1, and the slopes can be found by\",\"rule\":[\"sub\",\"A\",\"B\"],\"predictions\":[5,4,3,2,1,0,6,5,4,6]}",
+            "tree_equals_first_input_on_grid": false,
+            "predictions_agree_with_tree": 0
+          },
+          {
+            "correct": 3,
+            "elapsed_seconds": 58.72363436999876,
+            "expected": [
+              5,
+              1,
+              1,
+              3,
+              6,
+              4,
+              2,
+              5,
+              3,
+              2
+            ],
+            "final": {
+              "hypothesis": "The machine computes an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 3, and the differences in output",
+              "predictions": [
+                2,
+                1,
+                4,
+                3,
+                5,
+                0,
+                6,
+                1,
+                6,
+                2
+              ],
+              "rule": [
+                "add",
+                [
+                  "sub",
+                  "A",
+                  [
+                    "mod",
+                    [
+                      "sub",
+                      "B",
+                      1
+                    ],
+                    7
+                  ]
+                ],
+                3
+              ]
+            },
+            "observations": [
+              [
+                0,
+                0,
+                3
+              ],
+              [
+                1,
+                0,
+                5
+              ],
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+            "prompt_sha256": "f19e1d4761efb0abc948a0a0f47855986fbb278bbe32f31563aa8ff2320695ac",
+            "reference_solver_correct": 10,
+            "rule_result": {
+              "exact": false,
+              "malformed": false,
+              "matches": 5
+            },
+            "seed": 1142224177,
+            "stop_type": "eos",
+            "final_raw": "{\"hypothesis\":\"The machine computes an affine function of the two inputs, with no product term, and wraps modulo seven. The output at (0,0) is 3, and the differences in output\",\"rule\":[\"add\",[\"sub\",\"A\",[\"mod\",[\"sub\",\"B\",1],7]],3],\"predictions\":[2,1,4,3,5,0,6,1,6,2]}",
+            "tree_equals_first_input_on_grid": false,
+            "predictions_agree_with_tree": 3
+          }
+        ],
+        "wall_seconds": 169.30902123451233,
+        "watchdog_seconds": 90,
+        "completion_timeout_seconds": 85
+      },
+      "baseline_file": "7b-control-preflight.json",
+      "baseline_manifest_sha256": "8e045164eb7baed17405b3e2830c955dc74dd9651c3d51e92e9dda602738e46b",
+      "note_bank_sha256": "d40317252792e26e3623051cacec514631c65c24e5dabc80b45a4ada67c94f64",
+      "template_sha256": "55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a"
+    }
+  }
+}
