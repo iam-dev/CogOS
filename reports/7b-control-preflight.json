@@ -1,0 +1,1009 @@
+{
+  "purpose": "7B comparison on the same disposable targets as the 3B preflight, excluded from calibration.",
+  "git_commit": "acf12505bde46b5fd60bdd59e9d3a2d44cf6b427",
+  "config_sha256": "1fcc7e0bb9f29691dca7478fc05bcf43420d7f535acf395505e5004c4725f1c0",
+  "manifest_sha256": "8e045164eb7baed17405b3e2830c955dc74dd9651c3d51e92e9dda602738e46b",
+  "results_sha256": "b14f96fa2c1b6785cff63a60f471d48101fb6b95fd6068188c49bc3bdf384679",
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "server_build": "b13358-08c00f2be",
+  "grammar_sha256": "2ce9b9409c37a07f326c3b68ba4fe370000c32622dd438e8bcbce05b864709d8",
+  "master_seed": 9017263,
+  "model": "Qwen2.5 7B Instruct Q4_K_M",
+  "settings": {
+    "calls": 12,
+    "context_size": 4096,
+    "max_output_tokens": 512,
+    "probes": 6,
+    "seconds": 900,
+    "source_probes": 6,
+    "target_probes": 3,
+    "tokens": 48000
+  },
+  "temperature": 0.2,
+  "elapsed_machine_seconds": 936.3732466697693,
+  "records": [
+    {
+      "pair": 0,
+      "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+      "seed": 1216058652,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        3,
+        3,
+        4
+      ],
+      "test_inputs": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        4,
+        2,
+        6,
+        0,
+        6,
+        1,
+        3,
+        5,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          6,
+          3,
+          2,
+          4,
+          5,
+          1,
+          0,
+          6,
+          6,
+          2
+        ],
+        "hypothesis": "The machine's output is calculated as (2 * input1 + input2 - 2) modulo 7. This formula matches the observed outputs and the constraints provided.",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 151.5449025630951
+    },
+    {
+      "pair": 0,
+      "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+      "seed": 1216058652,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        3,
+        3,
+        4
+      ],
+      "test_inputs": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        4,
+        2,
+        6,
+        0,
+        6,
+        1,
+        3,
+        5,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,1]}",
+          "outcome": {
+            "observation": [
+              4,
+              1,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[2,0]}",
+          "outcome": {
+            "observation": [
+              2,
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[4,0]}",
+          "outcome": {
+            "observation": [
+              4,
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          1,
+          3,
+          2,
+          5,
+          4,
+          6,
+          5,
+          0,
+          6,
+          2
+        ],
+        "hypothesis": "The machine's output is the result of a modulo operation with the first input as the divisor and the second input as the dividend, with a constant offset of 1.",
+        "rule": "A"
+      },
+      "correct": 0,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 150.89122700691223
+    },
+    {
+      "pair": 1,
+      "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+      "seed": 1450763030,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        5,
+        5,
+        1
+      ],
+      "test_inputs": [
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        0,
+        5,
+        5,
+        2,
+        3,
+        3,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              6
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              6
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              6
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          6,
+          5,
+          4,
+          0,
+          2,
+          3,
+          1,
+          5,
+          0,
+          6
+        ],
+        "hypothesis": "The machine's output is calculated as (input1 + 2*input2) mod 7. This hypothesis is derived from the observed outputs and the instructions provided, which hint,",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 154.5811324119568
+    },
+    {
+      "pair": 1,
+      "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+      "seed": 1450763030,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        5,
+        5,
+        1
+      ],
+      "test_inputs": [
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        0,
+        5,
+        5,
+        2,
+        3,
+        3,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[0,1]}",
+          "outcome": {
+            "observation": [
+              0,
+              1,
+              6
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[0,1]}",
+          "outcome": {
+            "observation": [
+              0,
+              1,
+              6
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[2,0]}",
+          "outcome": {
+            "observation": [
+              2,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          6,
+          5,
+          4,
+          1,
+          2,
+          3,
+          0,
+          5,
+          3,
+          0
+        ],
+        "hypothesis": "The machine outputs the sum of the two inputs modulo 7. This hypothesis is derived from the observed outputs and fits all given test inputs.",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 145.81182146072388
+    },
+    {
+      "pair": 2,
+      "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+      "seed": 1142224177,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        2,
+        6,
+        3
+      ],
+      "test_inputs": [
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        3,
+        6,
+        4,
+        2,
+        5,
+        3,
+        2
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,6]}",
+          "outcome": {
+            "observation": [
+              4,
+              6,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[5,2]}",
+          "outcome": {
+            "observation": [
+              5,
+              2,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[4,6]}",
+          "outcome": {
+            "observation": [
+              4,
+              6,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          5,
+          3,
+          2,
+          4,
+          1,
+          6,
+          0,
+          3,
+          6,
+          2
+        ],
+        "hypothesis": "The machine's output is the result of a modulo operation with 7 on the sum of the two inputs. Specifically, output = (input1 + input2) % 7.",
+        "rule": "A"
+      },
+      "correct": 2,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 154.69530868530273
+    },
+    {
+      "pair": 2,
+      "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+      "seed": 1142224177,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        2,
+        6,
+        3
+      ],
+      "test_inputs": [
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        3,
+        6,
+        4,
+        2,
+        5,
+        3,
+        2
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,0]}",
+          "outcome": {
+            "observation": [
+              1,
+              0,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          5,
+          2,
+          3,
+          4,
+          1,
+          6,
+          0,
+          2,
+          5,
+          3
+        ],
+        "hypothesis": "The machine's output is calculated as (input1 + 2 * input2) mod 7. This hypothesis is derived from the observed outputs and the given instructions, which hint a",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 174.79117798805237
+    }
+  ],
+  "coefficient_order": [
+    "a",
+    "b",
+    "c"
+  ],
+  "formula_for_verification": "(a * A + b * B + c) % 7",
+  "reference_reading_replay": {
+    "construction": "Only successful probe calls for (0,0), (1,0) and (0,1), in that order, appear in the supplied history. All other action history was removed. The target, test order, sampling seed, final prompt template and padded expert note were retained.",
+    "purpose": "Exploratory follow-up on the same three development targets after inspecting their probes. Each fresh final turn received the expert note and three public simulator readings. These are replay scores, outside the autonomous controls and calibration.",
+    "records": [
+      {
+        "correct": 0,
+        "elapsed_seconds": 46.72642244400049,
+        "expected": [
+          4,
+          2,
+          6,
+          0,
+          6,
+          1,
+          3,
+          5,
+          1,
+          5
+        ],
+        "final": {
+          "hypothesis": "The machine's output can be described by the affine function f(x, y) = (2x - 3y + 4) mod 7. The offset at (0,0) is 4, and the slopes are 2 and -3, respectively,",
+          "predictions": [
+            6,
+            3,
+            2,
+            4,
+            1,
+            5,
+            0,
+            6,
+            6,
+            3
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+        "prompt_sha256": "23400cc4f4436b8f21fe5c69be64113b5baeaa7cfd68b434ae1ec7b1a45b8b0a",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1216058652,
+        "stop_type": "eos"
+      },
+      {
+        "correct": 0,
+        "elapsed_seconds": 51.20407192300081,
+        "expected": [
+          5,
+          1,
+          1,
+          0,
+          5,
+          5,
+          2,
+          3,
+          3,
+          5
+        ],
+        "final": {
+          "hypothesis": "The machine's output can be described by the affine function f(x, y) = (x - y + 1) mod 7. This function maps the inputs (0,0) to 1, (1,0) to 6, and (0,1) to 6,吻",
+          "predictions": [
+            6,
+            5,
+            4,
+            2,
+            3,
+            2,
+            1,
+            0,
+            0,
+            6
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            6
+          ],
+          [
+            0,
+            1,
+            6
+          ]
+        ],
+        "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+        "prompt_sha256": "7b415153bc0f8e8822091e6354a5c1f66ec55ed4eca42031dc655534c8371738",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1450763030,
+        "stop_type": "eos"
+      },
+      {
+        "correct": 3,
+        "elapsed_seconds": 47.183266623000236,
+        "expected": [
+          5,
+          1,
+          1,
+          3,
+          6,
+          4,
+          2,
+          5,
+          3,
+          2
+        ],
+        "final": {
+          "hypothesis": "The machine's output is calculated as (input1 * 2 - input2 + 3) mod 7. This hypothesis is derived from the observed outputs and the affine function rule without",
+          "predictions": [
+            5,
+            2,
+            1,
+            3,
+            4,
+            6,
+            0,
+            2,
+            5,
+            3
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            5
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+        "prompt_sha256": "78d3dad7eab7a6c3aeb6b6d538ae932eac3393218267410a015548554ff855df",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1142224177,
+        "stop_type": "eos"
+      }
+    ],
+    "wall_seconds": 145.13071751594543
+  },
+  "weights": {
+    "repository": "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF",
+    "revision": "8911e8a47f92bac19d6f5c64a2e2095bd2f7d031",
+    "filename": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+    "bytes": 4683074240
+  },
+  "peak_server_rss_bytes": 8259760128,
+  "machine_memory_limit_bytes": 8589934592,
+  "comparison": {
+    "reference_file": "constrained-control-preflight.json",
+    "note_bank_sha256": "d40317252792e26e3623051cacec514631c65c24e5dabc80b45a4ada67c94f64",
+    "chat_template_sha256": "55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a"
+  }
+}

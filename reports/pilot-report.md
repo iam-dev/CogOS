@@ -1,8 +1,8 @@
 # CogOS v0.1 pilot report
 
-**Keep calibration paused on Qwen2.5 3B.** CogOS runs the Unknown World experiment locally on Linux. Constraining the model’s output fixed the missing predictions on three fresh machines. The model still scored 5/30 with generic advice and 5/30 with expert advice. The evidence supports shipping the experimental software for review and withholding the formal transfer experiment on this configuration.
+**Keep calibration paused on both tested configurations.** CogOS runs the Unknown World experiment locally on Linux. On the same three target machines, Qwen2.5 3B scored 5/30 with either generic or expert advice. Qwen2.5 7B scored 3/30 with either kind of advice. Both produced well-formed predictions. Neither recovered a correct rule.
 
-## What the model did
+## What the 3B model did
 
 | Prediction condition | Correct | What the model received |
 |---|---:|---|
@@ -12,6 +12,21 @@
 | Scripted solver | 30/30 | The same three readings and the known linear-family method |
 
 The six autonomous sessions used three fresh linear targets, one matched sampling seed per target, and ten held-out inputs. Every session returned ten valid predictions and the same structured rule, `A`, meaning the output equals the first input. No expert session collected all three prescribed readings. Supplying those readings in a fresh final turn still yielded `A` on all three targets. A uniform guess has expected accuracy of 14.29%. This small sample cannot establish a transfer effect or identify which model size would succeed. [Per-target results and model responses](constrained-control-preflight.json)
+
+## Matched 7B comparison
+
+| Condition | 3B correct / 30 | 7B correct / 30 |
+|---|---:|---:|
+| Generic advice (T1) | 5 | 3 |
+| Expert advice (T3) | 5 | 3 |
+| Expert final turn with all three reference readings | 6 | 3 |
+| Scripted solver on those readings | 30 | 30 |
+
+The Q4_K_M models received identical target machines, probe pools, held-out inputs, sampling seeds, arm order and note text. The llama.cpp build, chat template, grammar, temperature, context and token limits matched. The three replay prompts also matched byte for byte. All 60 autonomous 7B predictions were valid. All nine 7B answers, including the replays, submitted the rule `A`.
+
+Every autonomous 7B expert session spent its three probes repeating the same input, `(1,0)`. The controller accepted all 7B tool requests. Supplying the three distinct reference readings still gave 7B only 3/30, with scores of 0/10, 0/10 and 3/10. Changing model size alone did not improve the observed scores on these targets. Three targets are too few to rank the models generally. [7B actions, answers and independent scoring inputs](7b-control-preflight.json) · [3B comparison records](constrained-control-preflight.json)
+
+The 7B controls took 15 minutes 36 seconds of development compute including setup. The replays took a further 2 minutes 25 seconds. The 7B server reached 7.69 GiB peak resident memory on two CPU threads in an environment capped at 8 GiB. This was a CPU-only measurement on this host. Calibration used zero additional hours for the comparison.
 
 ## What the earlier development run measured
 
@@ -31,6 +46,6 @@ The old difficulty screen charged **5,977 seconds (1.66 hours)** against the 120
 
 ## Reproduction and review
 
-Run `python -m cogos.report reports/published-development` from the review branch to recompute the original scores. The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The fresh control data records its own configuration and allocation hashes. The 150-session scripted fixture and 75 passing software tests cover the runner, scoring and interruption handling. [Review branch and CI](https://github.com/iam-dev/CogOS/pull/1)
+Run `python -m cogos.report reports/published-development` from the review branch to recompute the original scores. The incomplete difficulty allocation has SHA-256 `5403ab3c557b1daba493d35e5d3829add5baf94642c40dfb2895ed23def5f889`. The fresh control data records its own configuration and allocation hashes. The 150-session scripted fixture and 77 passing software tests cover the runner, scoring and interruption handling. [Review branch and CI](https://github.com/iam-dev/CogOS/pull/1)
 
-The first question for a revised model or prompt is whether it can produce a correct rule when it receives sufficient reference readings on fresh development targets. A promising candidate would still need the prespecified 30-pair difficulty screen, padding check, timing calibration, diagnostic and power analysis. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)
+Both tested models struggled even when given sufficient reference readings. A revised setup should demonstrate correct rule recovery on fresh development targets before calibration. A promising candidate would still need the prespecified 30-pair difficulty screen, padding check, timing calibration, diagnostic and power analysis. Formal approval remains pending. [Protocol and decision criteria](../docs/CogOS-v0.1-amendment.md)
