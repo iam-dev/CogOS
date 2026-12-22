@@ -9,11 +9,16 @@ import math
 import os
 from pathlib import Path
 import platform
+import signal
+import subprocess
+import sys
+import threading
 import tempfile
 import time
 
 from . import arms, inference
 from .allocation import allocate, seal, save_manifest, read_manifest
+from .pilot_deadline import ComputeLimitExceeded, watchdog
 from .pilot_protocol import machine_view
 from .pilot_session import first_view, session
 from .pilot_worker import configure
@@ -89,12 +94,11 @@ def _seal(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     dig = path.parent / ".digests" / (path.name + ".sha256")
     dig.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() or dig.exists():
-        if _read(path) != value:
-            raise ValueError(f"sealed artifact mismatch at {path}")
-    else:
-        save_manifest(value, path, dig)
-    return seal(value)
+    if path.exists() and not dig.exists():
+        raise ValueError(f"missing protected digest at {dig}")
+    # The publisher compares exact bytes of each existing file. If only the
+    # digest survived an interruption, only its original payload can complete it.
+    return save_manifest(value, path, dig)
 
 
 def _read(path):
@@ -284,8 +288,19 @@ def run_phase(config: dict) -> dict:
     phase = cfg.get("phase")
     validate(cfg, phase)
     root = Path(cfg["run_dir"])
+    # POSIX timers belong to the process main thread. A library caller can be
+    # running on a worker thread or already own a timer of its own.
+    if (threading.current_thread() is not threading.main_thread()
+            or signal.getitimer(signal.ITIMER_REAL)[0]):
+        result = subprocess.run([sys.executable, "-m", "cogos.pilot_worker"],
+                                input=json.dumps({"operation": "phase", "config": cfg}),
+                                text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip() or "pilot phase process failed")
+        return json.loads(result.stdout)
     with _clock(root, cfg, phase) as deadline:
-        return _run(cfg, phase, root, deadline)
+        with watchdog(deadline, ComputeLimitExceeded, 'machine-hour cap exhausted'):
+            return _run(cfg, phase, root, deadline)
 
 
 def main():

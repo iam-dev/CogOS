@@ -16,7 +16,10 @@ def configure(config):
 
 def main():
     request = json.load(sys.stdin)
-    if request["operation"] == "inference":
+    if request["operation"] == "phase":
+        from .pilot import run_phase
+        result = run_phase(request["config"])
+    elif request["operation"] == "inference":
         from . import inference
         configure(request["config"])
         view = request["view"]
@@ -24,7 +27,8 @@ def main():
                                              restored_state=view.get("restored_state"))
         if formatted["prompt"] != request["prompt"]:
             raise ValueError("fresh worker formatting differs from the reserved prompt")
-        result = inference.infer(formatted, timeout_seconds=request["timeout"])
+        from .pilot_deadline import remaining
+        result = inference.infer(formatted, timeout_seconds=remaining(request["deadline"]))
     else:
         from .world import output, score, rule_result
         machine = request["machine"]

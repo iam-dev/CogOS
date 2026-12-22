@@ -7,6 +7,7 @@ import time
 
 from . import arms, controller, inference
 from .allocation import seal
+from .pilot_deadline import ComputeLimitExceeded, remaining, watchdog
 from .pilot_protocol import FINAL, TOOLS, machine_view
 from .world import evaluate
 
@@ -85,16 +86,16 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
     history, observations = [], []
     probes_left = probes
     phase_view = first_view(base, machine["pool"], probes)
-    if note and arm != "T1_unpadded":
-        # All choices must yield the same formatted length with this *identical* base.
-        # Only the note changes. Later observations can legitimately differ across arms.
-        inference.verify_notes(phase_view, notes)
     partition = "restart" if is_restart else "test"
     raw, input_tokens, restored_tokens = "", 0, 0
     inputs_total, outputs_total, elapsed = 0, 0, 0.0
     final_finished = None
     go_final = is_selector
+    dispatch_deadline = min(deadline, state["deadline"])
     try:
+        if state["status"] == "active" and note and arm != "T1_unpadded":
+            with watchdog(dispatch_deadline):
+                inference.verify_notes(phase_view, notes)
         for index in range(limits["calls"]):
             final = go_final or index == limits["calls"] - 1
             if is_selector:
@@ -111,23 +112,24 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
             else:
                 if state["status"] != "active":
                     break
-                available = min(deadline, state["deadline"]) - time.time()
-                if available <= 0:
-                    raise TimeoutError("compute or session deadline reached")
-                formatted = inference.format_request(view, seed, restored_state=restored)
+                with watchdog(dispatch_deadline):
+                    formatted = inference.format_request(view, seed, restored_state=restored)
+                remaining(dispatch_deadline)
                 maximum = formatted["prompt_tokens"] + formatted["max_output_tokens"]
                 reservation = controller.reserve(db, run, key, {
                     "tokens": maximum, "probe": bool(probes_left and not final), "final": final})
                 if not reservation["dispatch"]:
                     raise ValueError("unexpected duplicate dispatch")
-                if is_restart:
-                    # Fresh interpreter, no model- or controller-side session history.
-                    public_config = {k: config[k] for k in ("backend", "context_size", "max_output_tokens",
-                                     "seconds", "temperature", "endpoint", "metadata") if k in config}
-                    result = worker(dict(operation="inference", config=public_config, view=view,
-                                         seed=seed, prompt=formatted["prompt"], timeout=available), available)
-                else:
-                    result = inference.infer(formatted, timeout_seconds=available)
+                with watchdog(dispatch_deadline):
+                    available = remaining(dispatch_deadline)
+                    if is_restart:
+                        # Fresh interpreter, no model- or controller-side session history.
+                        public_config = {k: config[k] for k in ("backend", "context_size", "max_output_tokens",
+                                         "seconds", "temperature", "endpoint", "metadata") if k in config}
+                        result = worker(dict(operation="inference", config=public_config, view=view,
+                                             seed=seed, prompt=formatted["prompt"], deadline=dispatch_deadline), available)
+                    else:
+                        result = inference.infer(formatted, timeout_seconds=available)
                 receipt = dict(run=run, request=key, response=result["text"], final=final,
                                tokens=result["input_tokens"] + result["output_tokens"], status="completed",
                                prompt=formatted["prompt"], input_tokens=result["input_tokens"],
@@ -170,6 +172,8 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
         if state_now["status"] == "active":
             expired = isinstance(exc, TimeoutError) or time.time() >= min(state_now["deadline"], deadline)
             controller.stop_run(db, run, "expired" if expired else "failed", str(exc))
+        if isinstance(exc, ComputeLimitExceeded) or time.time() >= deadline:
+            raise ComputeLimitExceeded("machine-hour cap exhausted") from exc
     except KeyboardInterrupt:
         controller.cancel_run(db, run)
         raise
@@ -177,7 +181,8 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
     status = state["status"]
     if status in {"quarantined", "cancelled"}:
         raise ValueError(f"{run} is {status}")
-    wall = max(0, (final_finished or min(time.time(), state["deadline"])) - started)
+    ended = final_finished if final_finished is not None else min(state["ended"], state["deadline"])
+    wall = max(0, ended - started)
     row = dict(phase=pair["phase"], pair_id=pair["pair_id"], seed=seed, arm=arm,
                family=pair["family"], backend=config["backend"], mode=config["backend"],
                manifest_digest=manifest, snapshot_digest=digest, status=status,
