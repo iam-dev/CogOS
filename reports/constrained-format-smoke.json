@@ -1,0 +1,420 @@
+{
+  "usage": "Disposable format smoke test. Excluded from calibration and scientific analysis.",
+  "model_sha256": "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94",
+  "server_build": "b13358-08c00f2be",
+  "sampling_seed": 91281,
+  "temperature": 0.2,
+  "grammar_sha256": "2ce9b9409c37a07f326c3b68ba4fe370000c32622dd438e8bcbce05b864709d8",
+  "sessions": [
+    {
+      "stage": "final",
+      "decoded": {
+        "predictions": [
+          3,
+          2,
+          1,
+          5,
+          4,
+          6,
+          0,
+          2,
+          4,
+          3
+        ],
+        "hypothesis": "The machine's rule can be expressed as: rule = (A * 2 + B) % 7.",
+        "rule": "A"
+      },
+      "valid": true,
+      "input_tokens": 421,
+      "output_tokens": 56,
+      "elapsed_seconds": 16.468367311999828,
+      "stop_type": "eos",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 421,
+        "prompt_ms": 11854.376,
+        "prompt_per_token_ms": 28.15766270783848,
+        "prompt_per_second": 35.51431133954246,
+        "predicted_n": 56,
+        "predicted_ms": 4603.64,
+        "predicted_per_token_ms": 83.70254545454546,
+        "predicted_per_second": 11.947067972300179
+      },
+      "prompt_sha256": "2f52d1309df4df69ac67546b442aee7d709729e45e6cc73e3b98b02505b1ef5c",
+      "input_view": {
+        "instructions": "Discover how this unknown deterministic machine maps two inputs from 0 through 6 to an output from 0 through 6.",
+        "arithmetic": "Expressions are integers, A, B, or arrays with an operation followed by operands. Operations: abs, add, div, max, min, mod, mul, pow, sub. abs is unary; all others are binary. div rounds down, mod needs a positive divisor, pow takes exponents 0 through 8. Use signed 64-bit integers, at most 128 nodes and depth 16.",
+        "action": "Return one JSON object with predictions (an array with one integer 0 through 6 per test input, in order), hypothesis (your final explanation in words), and rule (an expression).",
+        "test_inputs": [
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "observations": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            6,
+            0,
+            2
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            5,
+            2,
+            5
+          ]
+        ],
+        "history": [
+          {
+            "request": "{\"probe\": [0, 1]}",
+            "outcome": {
+              "observation": [
+                0,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "request": "{\"probe\": [4, 1]}",
+            "outcome": {
+              "observation": [
+                4,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "request": "{\"probe\": [6, 0]}",
+            "outcome": {
+              "observation": [
+                6,
+                0,
+                2
+              ]
+            }
+          },
+          {
+            "request": "{\"probe\": [3, 1]}",
+            "outcome": {
+              "observation": [
+                3,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "request": "{\"probe\": [0, 4]}",
+            "outcome": {
+              "observation": [
+                0,
+                4,
+                4
+              ]
+            }
+          },
+          {
+            "request": "{\"probe\": [5, 2]}",
+            "outcome": {
+              "observation": [
+                5,
+                2,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "expected_outputs": [
+        5,
+        6,
+        5,
+        1,
+        3,
+        0,
+        0,
+        6,
+        3,
+        0
+      ],
+      "correct_predictions": 1
+    },
+    {
+      "stage": "action",
+      "decoded": {
+        "probe": [
+          4,
+          3
+        ]
+      },
+      "valid": true,
+      "input_tokens": 348,
+      "output_tokens": 8,
+      "elapsed_seconds": 9.126491375000114,
+      "stop_type": "eos",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 348,
+        "prompt_ms": 8435.133,
+        "prompt_per_token_ms": 24.238887931034483,
+        "prompt_per_second": 41.25601813273128,
+        "predicted_n": 8,
+        "predicted_ms": 686.452,
+        "predicted_per_token_ms": 98.06457142857143,
+        "predicted_per_second": 10.197362670660148
+      },
+      "prompt_sha256": "a892187f4673385433fa98394db9c4305a0cfb534f14443259f9f37d0d3bea43",
+      "input_view": {
+        "instructions": "Discover how this unknown deterministic machine maps two inputs from 0 through 6 to an output from 0 through 6.",
+        "arithmetic": "Expressions are integers, A, B, or arrays with an operation followed by operands. Operations: abs, add, div, max, min, mod, mul, pow, sub. abs is unary; all others are binary. div rounds down, mod needs a positive divisor, pow takes exponents 0 through 8. Use signed 64-bit integers, at most 128 nodes and depth 16.",
+        "action": "Return exactly one JSON object. Request {\"probe\":[A,B]} using a pair in available_inputs only when probes_left is positive, {\"calculate\":{\"tree\":expression,\"A\":integer,\"B\":integer}} for arithmetic, or {\"finish\":true} to proceed to predictions.",
+        "available_inputs": [
+          [
+            0,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "probes_left": 6,
+        "observations": [],
+        "history": []
+      },
+      "verified_action": {
+        "observation": [
+          4,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "stage": "selector",
+      "decoded": [
+        "B",
+        "C",
+        "D"
+      ],
+      "valid": true,
+      "input_tokens": 257,
+      "output_tokens": 8,
+      "elapsed_seconds": 8.473709376999977,
+      "stop_type": "eos",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 257,
+        "prompt_ms": 7783.885,
+        "prompt_per_token_ms": 30.287490272373542,
+        "prompt_per_second": 33.01693177635589,
+        "predicted_n": 8,
+        "predicted_ms": 685.749,
+        "predicted_per_token_ms": 97.96414285714286,
+        "predicted_per_second": 10.20781656261985
+      },
+      "prompt_sha256": "0add4cd35274727a21431e45e614b67428eca8235e7fabcba2f31c98b550ac19",
+      "input_view": {
+        "instructions": "Select one to three distinct tactics from the catalog to help investigate another machine of the same kind. Return only a JSON array of their letter IDs.",
+        "catalog": {
+          "A": "The output is an affine function of the two inputs, with no product term, and wraps modulo seven.",
+          "B": "The output combines an offset, both linear terms and the product of the inputs with its own coefficient, all modulo seven.",
+          "C": "Read the offset at (0,0), then subtract it from the outputs at (1,0) and (0,1) modulo seven to recover the two slopes.",
+          "D": "At (1,1), subtract the offset and both slopes from the output modulo seven to recover the product coefficient.",
+          "E": "Repeat the same input pair to check for measurement noise.",
+          "F": "Fit a threshold by searching for an abrupt switch between two possible outputs.",
+          "G": "Assume the larger input alone determines the output and vary the smaller one.",
+          "H": "Test whether the output depends on the order of earlier trials."
+        },
+        "evidence": {
+          "observations": [],
+          "hypothesis": "",
+          "rule": null
+        }
+      },
+      "validated_ids": [
+        "B",
+        "C",
+        "D"
+      ],
+      "fallback": false
+    }
+  ],
+  "allocation": {
+    "seed": 893221,
+    "family": "linear",
+    "sampling_seed": 91281,
+    "phase": "disposable development"
+  },
+  "context_size": 4096,
+  "max_output_tokens": 512,
+  "limitations": [
+    "One completion per stage checks response syntax on this model and build.",
+    "A valid expression can encode an incorrect rule. Finite token and time budgets can interrupt a response."
+  ]
+}

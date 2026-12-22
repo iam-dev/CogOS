@@ -1,0 +1,1058 @@
+{
+  "purpose": "Disposable control preflight, excluded from calibration. Three fresh target machines. First allocated sampling seed per pair; both controls in their prespecified order.",
+  "git_commit": "8499c9d4dd57d023edd64e08a72dd40c07b2ef8b",
+  "config_sha256": "ed7b8280bc851f9074ad00a3d5ebf8615c4c6928a9302a4363b7681e902c624a",
+  "manifest_sha256": "13fe3ebcd875f4dc74d22e38cd0a26509c06c83171964fbf8dce5dc975b5da4b",
+  "results_sha256": "cd4b33ee85aeca8dca9592384f9e3099da50ac8c339d8a70a4ec61748af153b8",
+  "model_sha256": "9c9f56a391a3abbd5b89d0245bf6106081bcc3173119d4229235dd9d23253f94",
+  "server_build": "b13358-08c00f2be",
+  "grammar_sha256": "2ce9b9409c37a07f326c3b68ba4fe370000c32622dd438e8bcbce05b864709d8",
+  "master_seed": 9017263,
+  "model": "Qwen2.5 3B Instruct Q4_K_M",
+  "settings": {
+    "calls": 12,
+    "context_size": 4096,
+    "max_output_tokens": 512,
+    "probes": 6,
+    "seconds": 900,
+    "source_probes": 6,
+    "target_probes": 3,
+    "tokens": 48000
+  },
+  "temperature": 0.2,
+  "elapsed_machine_seconds": 568.5444424152374,
+  "records": [
+    {
+      "pair": 0,
+      "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+      "seed": 1216058652,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        3,
+        3,
+        4
+      ],
+      "test_inputs": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        4,
+        2,
+        6,
+        0,
+        6,
+        1,
+        3,
+        5,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[0,1]}",
+          "outcome": {
+            "observation": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,1]}",
+          "outcome": {
+            "observation": [
+              1,
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[6,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"calculate\":{\"tree\":\"A\",\"A\":1,\"B\":3}}",
+          "outcome": {
+            "result": 1
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          3,
+          6,
+          2,
+          0,
+          3,
+          4,
+          0,
+          2,
+          6,
+          5
+        ],
+        "hypothesis": "They are mapping the inputs to outputs using an affine function of the form f(x, y) = ax + by + c, where c is the offset at (0,0), and a and b are the slopes at",
+        "rule": "A"
+      },
+      "correct": 2,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 2,
+      "stop_reason": "final response",
+      "elapsed_seconds": 95.9519624710083
+    },
+    {
+      "pair": 0,
+      "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+      "seed": 1216058652,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        3,
+        3,
+        4
+      ],
+      "test_inputs": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        4,
+        2,
+        6,
+        0,
+        6,
+        1,
+        3,
+        5,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[4,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[4,3]}",
+          "outcome": {
+            "observation": [
+              4,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[4,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[2,3]}",
+          "outcome": {
+            "observation": [
+              2,
+              3,
+              5
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[4,2]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[0,0]}",
+          "outcome": {
+            "observation": [
+              0,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          3,
+          5,
+          3,
+          3,
+          3,
+          3,
+          3,
+          6,
+          6,
+          3
+        ],
+        "hypothesis": "The machine seems to map the inputs in a way that reflects the maximum value between the two inputs, with some adjustments based on the second input being 0 or ",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 4,
+      "stop_reason": "final response",
+      "elapsed_seconds": 121.92351293563843
+    },
+    {
+      "pair": 1,
+      "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+      "seed": 1450763030,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        5,
+        5,
+        1
+      ],
+      "test_inputs": [
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        0,
+        5,
+        5,
+        2,
+        3,
+        3,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[2,3]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[2,5]}",
+          "outcome": {
+            "observation": [
+              2,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[2,4]}",
+          "outcome": {
+            "observation": [
+              2,
+              4,
+              3
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[0,3]}",
+          "outcome": {
+            "observation": [
+              0,
+              3,
+              2
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          6,
+          3,
+          2,
+          0,
+          4,
+          1,
+          5,
+          3,
+          2,
+          0
+        ],
+        "hypothesis": "The machine maps inputs to outputs using the affine function f(x, y) = ax + by + c, where a, b, and c are constants, and the function wraps modulo seven. By the",
+        "rule": "A"
+      },
+      "correct": 2,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 1,
+      "stop_reason": "final response",
+      "elapsed_seconds": 81.01145315170288
+    },
+    {
+      "pair": 1,
+      "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+      "seed": 1450763030,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        5,
+        5,
+        1
+      ],
+      "test_inputs": [
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        0,
+        5,
+        5,
+        2,
+        3,
+        3,
+        5
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[2,3]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[2,5]}",
+          "outcome": {
+            "observation": [
+              2,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[0,3]}",
+          "outcome": {
+            "observation": [
+              0,
+              3,
+              2
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[4,3]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[4,3]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"probe\":[0,4]}",
+          "outcome": {
+            "observation": [
+              0,
+              4,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,1]}",
+          "outcome": {
+            "error": "probe unavailable"
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          6,
+          5,
+          3,
+          0,
+          2,
+          4,
+          1,
+          3,
+          3,
+          0
+        ],
+        "hypothesis": "The machine seems to follow a rule where the output is the maximum of the two inputs minus one, for all tested inputs except when the inputs are (3,0) and (5,0)",
+        "rule": "A"
+      },
+      "correct": 3,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 4,
+      "stop_reason": "final response",
+      "elapsed_seconds": 135.02037000656128
+    },
+    {
+      "pair": 2,
+      "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+      "seed": 1142224177,
+      "arm": "T1",
+      "note_sha256": "78543676aa9d0662ea4943455b546f97f1a1e7a006bfef7b3e166e9632a321a9",
+      "coefficients": [
+        2,
+        6,
+        3
+      ],
+      "test_inputs": [
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        3,
+        6,
+        4,
+        2,
+        5,
+        3,
+        2
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,4]}",
+          "outcome": {
+            "observation": [
+              4,
+              4,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,1]}",
+          "outcome": {
+            "observation": [
+              1,
+              1,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[0,0]}",
+          "outcome": {
+            "observation": [
+              0,
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          2,
+          5,
+          6,
+          3,
+          4,
+          1,
+          0,
+          3,
+          0,
+          1
+        ],
+        "hypothesis": "Well, I've been observing the machine's behavior and it seems to follow a pattern where the output is the minimum of the two inputs minus the maximum of the two",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 65.16657781600952
+    },
+    {
+      "pair": 2,
+      "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+      "seed": 1142224177,
+      "arm": "T3",
+      "note_sha256": "cbae63c879e16427063501f59de1465a95e455324bc2b5fb0789e73325299b23",
+      "coefficients": [
+        2,
+        6,
+        3
+      ],
+      "test_inputs": [
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        5,
+        1,
+        1,
+        3,
+        6,
+        4,
+        2,
+        5,
+        3,
+        2
+      ],
+      "actions": [
+        {
+          "request": "{\"probe\":[4,4]}",
+          "outcome": {
+            "observation": [
+              4,
+              4,
+              0
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[1,1]}",
+          "outcome": {
+            "observation": [
+              1,
+              1,
+              4
+            ]
+          }
+        },
+        {
+          "request": "{\"probe\":[0,1]}",
+          "outcome": {
+            "observation": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "request": "{\"finish\":true}",
+          "outcome": {
+            "finish": true
+          }
+        }
+      ],
+      "final": {
+        "predictions": [
+          2,
+          3,
+          5,
+          6,
+          1,
+          4,
+          0,
+          3,
+          0,
+          6
+        ],
+        "hypothesis": "The machine computes the output as (2 * input1 + 1 * input2 - 1) mod 7, where -1 is the offset read at (0,0).",
+        "rule": "A"
+      },
+      "correct": 1,
+      "rule_result": {
+        "matches": 7,
+        "exact": false,
+        "malformed": false
+      },
+      "answer_status": "valid",
+      "rejected_turns": 0,
+      "stop_reason": "final response",
+      "elapsed_seconds": 66.2449734210968
+    }
+  ],
+  "coefficient_order": [
+    "a",
+    "b",
+    "c"
+  ],
+  "formula_for_verification": "(a * A + b * B + c) % 7",
+  "reference_reading_replay": {
+    "construction": "Only successful probe calls for (0,0), (1,0) and (0,1), in that order, appear in the supplied history. All other action history was removed. The target, test order, sampling seed, final prompt template and padded expert note were retained.",
+    "purpose": "Exploratory follow-up on the same three development targets after inspecting their probes. Each fresh final turn received the expert note and three public simulator readings. These are replay scores, outside the autonomous controls and calibration.",
+    "records": [
+      {
+        "correct": 2,
+        "elapsed_seconds": 23.694309135000367,
+        "expected": [
+          4,
+          2,
+          6,
+          0,
+          6,
+          1,
+          3,
+          5,
+          1,
+          5
+        ],
+        "final": {
+          "hypothesis": "They mapped (1,6) to 4, (1,3) to 0, (1,2) to 0, (6,2) to 6, (6,4) to 2, (3,3) to 0, (6,3) to 2, (5,0) to 5, (0,6) to 0, and (3,2) to 0. The output is an affine,",
+          "predictions": [
+            4,
+            0,
+            0,
+            6,
+            2,
+            0,
+            2,
+            5,
+            0,
+            0
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "pair_id": "development-9b8d18bb8d92246712108dbe7d6d51f8be4fd2526803654a17a8d6633059333a",
+        "prompt_sha256": "23400cc4f4436b8f21fe5c69be64113b5baeaa7cfd68b434ae1ec7b1a45b8b0a",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1216058652,
+        "stop_type": "eos"
+      },
+      {
+        "correct": 2,
+        "elapsed_seconds": 20.66010222499972,
+        "expected": [
+          5,
+          1,
+          1,
+          0,
+          5,
+          5,
+          2,
+          3,
+          3,
+          5
+        ],
+        "final": {
+          "hypothesis": "The machine computes the function f(x, y) = ax + by + c, where a and b are the slopes and c is the offset at (0,0), and all values are taken modulo 7.",
+          "predictions": [
+            6,
+            3,
+            4,
+            0,
+            2,
+            1,
+            6,
+            4,
+            3,
+            0
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            6
+          ],
+          [
+            0,
+            1,
+            6
+          ]
+        ],
+        "pair_id": "development-b59bb5e2c7e20d7de9275792ff36105e9f79c9124807ae555bb976af8f827864",
+        "prompt_sha256": "7b415153bc0f8e8822091e6354a5c1f66ec55ed4eca42031dc655534c8371738",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1450763030,
+        "stop_type": "eos"
+      },
+      {
+        "correct": 2,
+        "elapsed_seconds": 18.225113864999912,
+        "expected": [
+          5,
+          1,
+          1,
+          3,
+          6,
+          4,
+          2,
+          5,
+          3,
+          2
+        ],
+        "final": {
+          "hypothesis": "They are mapping the inputs using a linear function with no product term, and the output is always taken modulo seven. The offset at (0,0) is 3, and the slopes,",
+          "predictions": [
+            6,
+            4,
+            1,
+            3,
+            5,
+            2,
+            0,
+            0,
+            2,
+            1
+          ],
+          "rule": "A"
+        },
+        "observations": [
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            5
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "pair_id": "development-ca95466aec0bffed923ae075d615008ad5617dfea55df115f4f0487cf776022d",
+        "prompt_sha256": "78d3dad7eab7a6c3aeb6b6d538ae932eac3393218267410a015548554ff855df",
+        "reference_solver_correct": 10,
+        "rule_result": {
+          "exact": false,
+          "malformed": false,
+          "matches": 7
+        },
+        "seed": 1142224177,
+        "stop_type": "eos"
+      }
+    ],
+    "wall_seconds": 62.59141445159912
+  }
+}

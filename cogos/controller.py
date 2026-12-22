@@ -154,7 +154,7 @@ def _quarantine(conn, run, reason):
     return _Ledger(conn, run, dict(status='quarantined', run=run, reason=reason), {})
 
 
-def _load(conn, run, now):
+def _load(conn, run, now, *, recovering=False):
     _identifier(run)
     row = conn.execute('SELECT manifest,data,digest,quarantine FROM runs WHERE run=?', (run,)).fetchone()
     if row is None:
@@ -177,9 +177,16 @@ def _load(conn, run, now):
         ledger.apply(stage['receipt'], stage['received'])
         pending = None
     if state['status'] == 'active' and now >= state['deadline']:
+        interruption = state.get('interruption_pending')
+        if recovering and not interruption:
+            # No live dispatcher recorded a watchdog event. Elapsed downtime is
+            # not evidence that the model itself timed out.
+            interruption = 'uncheckpointed interruption during session'
+        reason = (f'original deadline elapsed during interruption: {interruption}' if interruption
+                  else 'watchdog expired')
         if pending is not None:
-            ledger.miss(pending, now, 'watchdog expired')
-        ledger.finish('expired', 'watchdog expired', now)
+            ledger.miss(pending, now, reason)
+        ledger.finish('failed' if interruption else 'expired', reason, now)
         ledger.save()
     return ledger
 
@@ -200,7 +207,7 @@ def start_run(db, run, manifest, manifest_digest, budgets, snapshot_digest=None)
                 _quarantine(conn, run, 'supplied allocation manifest digest mismatch')
             raise ControllerError('supplied allocation manifest digest mismatch')
         if exists:
-            ledger = _load(conn, run, now)
+            ledger = _load(conn, run, now, recovering=True)
             ledger.require_integrity()
             state = ledger.state
             if (state['manifest_digest'] != manifest_digest or state['snapshot_digest'] != snapshot_digest
@@ -301,10 +308,38 @@ def recover(db, run: str) -> dict:
     """After an interruption, finalize any lost reservation without redispatch."""
     with _transaction(db) as conn:
         now = time.time()
-        ledger = _load(conn, run, now)
+        ledger = _load(conn, run, now, recovering=True)
         pending = ledger.pending()
         if pending is not None:
             ledger.miss(pending, now, 'infrastructure interruption without a durable receipt')
+        if ledger.state['status'] == 'active' and ledger.state.pop('interruption_pending', None):
+            ledger.save()
+        return ledger.view()
+
+
+def interrupt_run(db, run, reason, *, terminal=False, scoring=False):
+    """Journal an observed infrastructure fault without granting another attempt or deadline.
+
+    A consumed inference turn without a durable receipt makes the allocation incomplete.
+    A pre-dispatch fault can resume under the original limits and deadline.
+    """
+    with _transaction(db) as conn:
+        now = time.time()
+        ledger = _load(conn, run, now)
+        ledger.require_integrity()
+        state = ledger.state
+        pending = ledger.pending()
+        state.setdefault('infrastructure_events', []).append({
+            'time': now, 'reason': reason, 'request': pending,
+            'remaining': state['remaining'].copy(),
+        })
+        if pending is not None:
+            ledger.miss(pending, now, reason)
+        if terminal or pending is not None or (state['status'] == 'expired' and not scoring):
+            ledger.finish('failed', reason, now)
+        elif state['status'] == 'active':
+            state['interruption_pending'] = reason
+        ledger.save()
         return ledger.view()
 
 

@@ -20,7 +20,7 @@ from . import arms, inference
 from .allocation import allocate, seal, save_manifest, read_manifest
 from .pilot_deadline import ComputeLimitExceeded, watchdog
 from .pilot_protocol import machine_view
-from .pilot_session import first_view, session
+from .pilot_session import PhaseInterrupted, first_view, session
 from .pilot_worker import configure
 
 
@@ -107,9 +107,19 @@ def _read(path):
     return read_manifest(path, path.parent / ".digests" / (path.name + ".sha256"))
 
 
+HEARTBEAT_SECONDS = 15
+
+
+def _abandoned_seconds(lease, now):
+    end = min(now, lease["deadline"])
+    if "heartbeat" in lease:
+        end = min(end, lease["heartbeat"] + lease["heartbeat_interval"])
+    return max(0, end - lease["start"])
+
+
 @contextmanager
 def _clock(root, cfg, phase):
-    """Exclusive phase owner. An abandoned lease conservatively charges wall time up to its cap."""
+    """Lock the run directory and checkpoint elapsed time while its worker is alive."""
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -119,7 +129,7 @@ def _clock(root, cfg, phase):
         cap = cfg["compute_hours"] * 3600
         if data["active"]:
             lease = data["active"]
-            data["used"][lease["phase"]] += max(0, min(now, lease["deadline"]) - lease["start"])
+            data["used"][lease["phase"]] += _abandoned_seconds(lease, now)
             data["active"] = None
         used = sum(v for k, v in data["used"].items() if k != "development")
         remaining = cap - (used if phase != "development" else data["used"].get("development", 0))
@@ -128,12 +138,25 @@ def _clock(root, cfg, phase):
             _write(clock, data)
             raise ValueError("machine-hour cap exhausted")
         deadline = now + remaining
-        data["active"] = {"start": now, "phase": phase, "deadline": deadline}
+        interval = HEARTBEAT_SECONDS
+        data["active"] = {"start": now, "phase": phase, "deadline": deadline,
+                          "heartbeat": now, "heartbeat_interval": interval}
         _write(clock, data)
+        stopped = threading.Event()
+
+        def pulse():
+            while not stopped.wait(interval):
+                data["active"]["heartbeat"] = time.time()
+                _write(clock, data)
+
+        thread = threading.Thread(target=pulse, name="compute-lease", daemon=True)
+        thread.start()
         try:
             yield deadline
         finally:
-            data["used"][phase] += time.time() - now
+            stopped.set()
+            thread.join()
+            data["used"][phase] += max(0, min(time.time(), deadline) - now)
             data["active"] = None
             _write(clock, data)
 
@@ -166,6 +189,28 @@ def _prepare(cfg):
     return adapter, notes
 
 
+def _validate_result(folder, manifest, result, phase, backend, freeze):
+    from .analysis import allocation_issues
+    digest = seal(manifest)
+    if (manifest["phase"] != phase or manifest["freeze"] != freeze
+            or result["manifest_digest"] != digest or result["phase"] != phase
+            or result["backend"] != backend or result["family"] != manifest["family"]):
+        raise ValueError(f"mismatched allocation or configuration in {folder}")
+    rows = result["rows"]
+    if any(row.get("manifest_digest") != digest or row.get("backend") != backend for row in rows):
+        raise ValueError(f"mismatched session binding in {folder}")
+    issues = allocation_issues(rows, manifest)
+    if issues:
+        _seal(folder / "incomplete.json", {"manifest_digest": digest, "sessions": issues})
+        raise PhaseInterrupted(f"incomplete allocated sessions in {folder}")
+    return result
+
+
+def _completed(folder, phase, backend, freeze):
+    return _validate_result(folder, _read(folder / "manifest.json"),
+                            _read(folder / "results.json"), phase, backend, freeze)
+
+
 def _one(root, phase, family, batch, cfg, adapter, notes, freeze, deadline, stage=None):
     sub = ("difficulty/" + family if phase == "difficulty" else
            f"timing/batch-{batch}" if phase == "timing" else phase)
@@ -177,12 +222,10 @@ def _one(root, phase, family, batch, cfg, adapter, notes, freeze, deadline, stag
     digest = _seal(folder / "manifest.json", manifest)
     result_path = folder / "results.json"
     if result_path.exists():
-        result = _read(result_path)
-        if result["manifest_digest"] != digest:
-            raise ValueError("result allocation mismatch")
-        return result
+        return _validate_result(folder, manifest, _read(result_path), phase, cfg["backend"], freeze)
     db = root / "checkpoints.sqlite"
     rows = []
+    total = sum(len(s["execution_order"]) for s in manifest["sessions"])
     for p in pairs:
         for seed in p["sampling_seeds"]:
             selections, source_digest = {}, None
@@ -192,7 +235,13 @@ def _one(root, phase, family, batch, cfg, adapter, notes, freeze, deadline, stag
                 source = None
                 if source_digest is not None:
                     source = arms.load_source(db, f"{p['pair_id']}/{seed}/source", source_digest)
-                row, selection = session(db, cfg, digest, p, seed, a, source, notes, selections, deadline)
+                try:
+                    row, selection = session(db, cfg, digest, p, seed, a, source, notes, selections, deadline)
+                except PhaseInterrupted as exc:
+                    _write(folder / "progress.json", {"completed_sessions": len(rows),
+                           "total_sessions": total, "status": "interrupted", "reason": str(exc),
+                           "interrupted_session": {"pair_id": p["pair_id"], "seed": seed, "arm": a}})
+                    raise
                 if a == "source":
                     source_digest = row["snapshot_digest"]
                 if selection is not None:
@@ -202,35 +251,52 @@ def _one(root, phase, family, batch, cfg, adapter, notes, freeze, deadline, stag
                     row.update(timing_batch=batch, timing_stage=stage)
                 rows.append(row)
                 _write(folder / "progress.json", {"completed_sessions": len(rows),
-                       "total_sessions": sum(len(s["execution_order"]) for s in manifest["sessions"]),
+                       "total_sessions": total,
                        "last": {k: row[k] for k in ("pair_id", "seed", "arm", "status")}})
     result = {"phase": phase, "family": family, "backend": cfg["backend"],
               "manifest_digest": digest, "rows": rows}
     _seal(result_path, result)
-    return result
+    return _validate_result(folder, manifest, result, phase, cfg["backend"], freeze)
+
+
+def _gate(folder, result, measure, **kwargs):
+    manifest = _read(folder / "manifest.json")
+    if result["manifest_digest"] != seal(manifest):
+        raise ValueError(f"mismatched result and manifest in {folder}")
+    gate = measure(result["rows"], manifest=manifest, **kwargs)
+    if gate["incomplete"]:
+        _seal(folder / "incomplete.json", gate)
+        raise ValueError(f"incomplete allocated sessions in {folder}")
+    return gate
 
 
 def _run(cfg, phase, root, deadline):
     from . import analysis
     if phase != "development":
-        _read(root / "development" / "results.json")
+        locked = seal(_read(root / "configuration.json"))
+        development = _completed(root / "development", "development", cfg["backend"], locked)
         if phase != "difficulty":
             condition = _read(root / "condition.json")
             family = condition["family"]
+            for screen in condition["screens"]:
+                completed = _completed(root / "difficulty" / screen["family"], "difficulty", cfg["backend"], locked)
+                if completed["manifest_digest"] != screen["manifest_digest"]:
+                    raise ValueError("condition lock refers to a different difficulty screen")
+        if phase == "power":
+            _completed(root / "diagnostic", "diagnostic", cfg["backend"], locked)
     adapter, notes = _prepare(cfg)
     frozen = {**_fingerprint(cfg), "adapter": adapter, "notes": notes,
               "note_tokens": inference.token_count(next(iter(notes.values())))}
     checksum = _seal(root / "configuration.json", frozen)
     if phase == "development":
         return _one(root, phase, "linear", 0, cfg, adapter, notes, checksum, deadline)
-    development = _read(root / "development" / "results.json")
-    if any(r["status"] != "completed" or r["missing_turns"] for r in development["rows"]):
+    if any(r["status"] != "completed" for r in development["rows"]):
         raise ValueError("development contains failed, missing or interrupted sessions; review before calibration")
     if phase == "difficulty":
         screens = []
         for fam in ("linear", "interaction"):
             result = _one(root, phase, fam, 0, cfg, adapter, notes, checksum, deadline)
-            gate = analysis.difficulty_gate(result["rows"])
+            gate = _gate(root / phase / fam, result, analysis.difficulty_gate)
             screens.append(dict(family=fam, gate=gate, manifest_digest=result["manifest_digest"]))
             if gate["eligible"]:
                 _seal(root / "condition.json", {"family": fam, "configuration_digest": checksum,
@@ -243,9 +309,10 @@ def _run(cfg, phase, root, deadline):
         raise ValueError("condition lock belongs to a different configuration")
     if phase == "padding":
         result = _one(root, phase, family, 0, cfg, adapter, notes, checksum, deadline)
-        gate = analysis.padding_gate(result["rows"])
+        gate = _gate(root / phase, result, analysis.padding_gate)
         _seal(root / "padding" / "decision.json", gate)
         return {**result, "gate": gate}
+    _completed(root / "padding", "padding", cfg["backend"], checksum)
     if not _read(root / "padding" / "decision.json")["equivalent"]:
         raise ValueError("padding equivalence unresolved")
     if phase == "timing":
@@ -266,7 +333,8 @@ def _run(cfg, phase, root, deadline):
             adjusted = dict(cfg, seconds=seconds)
             configure(adjusted)
             result = _one(root, phase, family, batch, adjusted, adapter, notes, checksum, deadline, stage)
-            gate = analysis.timing_gate(result["rows"], verification=stage == "verify")
+            gate = _gate(root / phase / f"batch-{batch}", result, analysis.timing_gate,
+                         verification=stage == "verify")
             if stage == "verify" and gate["resolved"]:
                 break
         decision = {"resolved": stage == "verify" and gate["resolved"], "seconds": seconds,
@@ -276,8 +344,7 @@ def _run(cfg, phase, root, deadline):
     timing = _read(root / "timing" / "decision.json")
     if not timing["resolved"]:
         raise ValueError("timing verification unresolved")
-    if phase == "power":
-        _read(root / "diagnostic" / "results.json")
+    _completed(root / "timing" / f"batch-{timing['batch']}", "timing", cfg["backend"], checksum)
     cfg = dict(cfg, seconds=timing["seconds"])
     configure(cfg)
     return _one(root, phase, family, 0, cfg, adapter, notes, checksum, deadline)

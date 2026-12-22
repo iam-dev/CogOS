@@ -1,4 +1,6 @@
 import hashlib
+import itertools
+import json
 import unittest
 from unittest.mock import patch
 
@@ -49,6 +51,60 @@ class InferenceTests(unittest.TestCase):
                 api.infer(request)
         with self.assertRaises(ValueError):
             api.infer(request, timeout_seconds=5)
+
+    def test_model_receives_stage_grammar_outside_the_prompt(self):
+        from cogos import decoding
+        server = object.__new__(api.LlamaServer)
+        cases = [
+            ({"catalog": {}, "evidence": {}}, "selection"),
+            ({"probes_left": 2, "available_inputs": [[0, 0]]}, "action"),
+            ({"test_inputs": [[0, 0]] * 10}, "prediction"),
+        ]
+        for view, stage in cases:
+            with self.subTest(stage=stage):
+                request = api.format_request(view, 8)
+                grammar = decoding.grammar_for(view)
+                self.assertEqual(request["grammar"], grammar)
+                self.assertNotIn("root ::=", request["prompt"])
+                self.assertIn("root ::=", grammar)
+                response = dict(content="{}", tokens_predicted=2, truncated=False,
+                                tokens_evaluated=request["prompt_tokens"])
+                with patch.object(server, "_post", return_value=response) as post:
+                    server.complete(request, 1)
+                self.assertEqual(post.call_args.args[1]["grammar"], grammar)
+        self.assertNotEqual(decoding.grammar_for({"test_inputs": [0] * 10}),
+                            decoding.grammar_for({"test_inputs": [0] * 9}))
+        self.assertEqual(decoding.grammar_for({"catalog": {}, "evidence": "changed"}),
+                         decoding.grammar_for({"catalog": {}, "evidence": {}}))
+        self.assertIn("response_grammars_sha256", api.adapter_manifest())
+
+    def test_selector_grammar_permits_exactly_the_ordered_distinct_choices(self):
+        from cogos import arms, decoding
+        grammar = decoding.grammar_for({"catalog": dict(arms.CATALOG)})
+        alternatives = grammar.strip().removeprefix("root ::= ").split(" | ")
+        decoded = {tuple(json.loads(json.loads(alt))) for alt in alternatives}
+        expected = {ids for k in (1, 2, 3) for ids in itertools.permutations(arms.CATALOG, k)}
+        self.assertEqual(decoded, expected)
+
+    def test_final_array_has_one_slot_per_input_and_shared_expression_arity(self):
+        from cogos import decoding, world
+        predictions = decoding.grammar_for({"test_inputs": [[0, 0]] * 10})
+        action = decoding.grammar_for({"probes_left": 2})
+        self.assertEqual(predictions.splitlines()[0].count("[0-6]"), 10)
+        expression = predictions[predictions.index("expr ::="):]
+        self.assertEqual(expression, action[action.index("expr ::="):])
+        self.assertIn(r'"[\"abs\"," expr "]"', expression)
+        self.assertIn('"[" binary "," expr "," expr "]"', expression)
+        binary_rule = expression.splitlines()[1].removeprefix("binary ::= ")
+        binary_ops = [json.loads(json.loads(alt)) for alt in binary_rule.split(" | ")]
+        self.assertEqual(["abs"] + binary_ops, list(world.OPERATIONS))
+
+    def test_distinct_context_overflow(self):
+        with self.assertRaises(api.ContextLimitExceeded):
+            api.format_request({"history": "x" * 4096}, 4)
+        with self.assertRaises(ValueError) as err:
+            api.format_request({}, 4, max_output_tokens=17)
+        self.assertNotIsInstance(err.exception, api.ContextLimitExceeded)
 
     def test_note_and_formatted_lengths(self):
         view = {"note": "ax", "neighbor": "fixed"}

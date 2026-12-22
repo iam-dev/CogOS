@@ -9,12 +9,18 @@ import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from . import decoding
+
 
 SYSTEM = ("You are investigating a simulated machine. Follow the instructions in the "
           "user's JSON request. Return only the requested response.")
 PADDING = " ."
 SAMPLING = {"top_k": 40, "top_p": 0.95, "min_p": 0.05, "repeat_penalty": 1.0,
             "presence_penalty": 0.0, "frequency_penalty": 0.0}
+
+
+class ContextLimitExceeded(ValueError):
+    """The formatted prompt and its requested output cannot fit in one slot."""
 
 
 def serialize(data):
@@ -127,6 +133,8 @@ class LlamaServer:
         payload = {"prompt": request["prompt_ids"], "n_predict": request["max_output_tokens"],
                    "seed": request["seed"], "cache_prompt": False, "stream": False,
                    **request["sampling"]}
+        if request.get("grammar") is not None:
+            payload["grammar"] = request["grammar"]
         result = self._post("/completion", payload, timeout)
         if (result.get("truncated") is not False
                 or result.get("tokens_evaluated") != request["prompt_tokens"]):
@@ -180,6 +188,7 @@ def adapter_manifest():
         "timeout_seconds": a.timeout_seconds, "sampling": {**SAMPLING, "temperature": a.temperature},
         "template_sha256": _sha(a.backend.metadata["chat_template"]),
         "request_formatter_sha256": _sha(serialize(_messages({"sentinel": "<>"}))),
+        "response_grammars_sha256": _sha(serialize(decoding.protocol_grammars())),
         "system": SYSTEM, "padding": PADDING}))
 
 
@@ -206,8 +215,8 @@ def format_request(view, seed, *, max_output_tokens=None, restored_state=None):
         raise ValueError("requested output exceeds configured reservation")
     prompt, ids = _formatted(view)
     if len(ids) + limit > a.context_size:
-        raise ValueError("formatted prompt and output reservation exceed context")
-    return {"prompt": prompt, "prompt_ids": ids, "prompt_sha256": _sha(prompt),
+        raise ContextLimitExceeded("formatted prompt and output reservation exceed context")
+    return {"grammar": decoding.grammar_for(view), "prompt": prompt, "prompt_ids": ids, "prompt_sha256": _sha(prompt),
             "view_json": serialize(view), "prompt_tokens": len(ids),
             "restored_tokens": 0 if restored_state is None else token_count(serialize(restored_state)),
             "seed": seed, "max_output_tokens": limit, "sampling": {**SAMPLING, "temperature": a.temperature}}
