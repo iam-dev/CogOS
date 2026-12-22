@@ -58,3 +58,14 @@ The local model uses its own upstream terms. Review them when redistributing mod
 [Local-model development report](reports/development.md) · [Scored session records](reports/development-results.json)
 
 Generate the tables and whole-pair intervals from a completed phase with `python -m cogos.report runs/model`. The reader verifies each saved result against its allocation and configuration before computing the report. The phase runner writes progress to `progress.json` and saves per-turn receipts in SQLite. See the [development statistics](reports/development-statistics.md).
+
+### Reproduce the published development report
+
+From a clean checkout, run `python -m cogos.report reports/published-development`.
+The directory contains the original configuration, machine allocation, result rows and their recorded SHA-256 digests. The clock snapshot includes elapsed time through the pause in the first calibration screen. These development records use the original unconstrained decoder.
+
+### Testing the constrained decoder
+
+The review branch applies a llama.cpp grammar to tool actions, catalog selections, and final predictions. The controller still checks permissions, arithmetic limits and the requested input pool. See the [scoring audit](reports/development-review.md) and [local-model format check](reports/constrained-format-smoke.json).
+
+Start fresh development runs in a new `run_dir`. The configuration fingerprint includes the decoder, and old results retain their original fingerprint. If inference infrastructure fails, check `progress.json` for the session and error, then inspect its checkpoint before resuming. Uncertain dispatched turns remain charged. Use the sealed manifest when analyzing a phase so missing allocations and infrastructure failures are visible.

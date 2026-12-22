@@ -1,0 +1,23 @@
+# Development scoring audit
+
+The v0.1.0 report scores ten scheduled predictions per scored session and assigns zero to missing or invalid values. To assess the effect of output format, the table below also uses only valid, in-range integer predictions as the denominator. This second measure is descriptive. Completeness differed by arm.
+
+| Arm | Correct | Submitted entries | Valid entries | Correct / scheduled | Correct / valid |
+|---|---:|---:|---:|---:|---:|
+| source | 10 | 130 | 130 | 6.67% | 7.69% |
+| R1 | 24 | 150 | 150 | 16.00% | 16.00% |
+| R2 | 24 | 150 | 147 | 16.00% | 16.33% |
+| R3 | 13 | 120 | 115 | 8.67% | 11.30% |
+| T0 | 1 | 10 | 10 | 0.67% | 10.00% |
+| T1 | 17 | 150 | 150 | 11.33% | 11.33% |
+| T2 | 5 | 50 | 50 | 3.33% | 10.00% |
+| T3 | 10 | 70 | 70 | 6.67% | 14.29% |
+| All | 104 | 830 | 822 | 8.67% | 12.65% |
+
+Across the scored sessions, 104 of 830 submitted entries were correct (12.53%). Eight submitted entries were invalid. Among the 822 valid entries, 12.65% were correct. The uniform-guess reference is 14.29%. These outcomes share machine pairs and sampling seeds.
+
+The T2 versus T1 difference was −8 percentage points over scheduled predictions and −1.33 points among valid submissions. The output failures complicate interpretation of the apparent difference. All submitted rules were absent or malformed.
+
+The original linear calibration was paused after 76 of 180 sessions. The recorded difficulty-phase compute charge was 5,977 seconds, including startup. No completed eligibility decision exists for that screen. New decoding and failure semantics require a fresh development allocation before evaluating a new configuration.
+
+Recreate the development statistics from the included records with `python -m cogos.report reports/published-development`.

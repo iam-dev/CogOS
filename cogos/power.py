@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from .analysis import BOOTSTRAPS, _check_phase, _index, _matched, _mode, _number, _pair_scores
+from .analysis import BOOTSTRAPS, _audit, _check_phase, _matched, _mode, _number, _pair_scores
 
 
 def _integer(value, minimum, name):
@@ -17,9 +17,11 @@ def _integer(value, minimum, name):
     return value
 
 
-def _paired_data(rows):
-    _check_phase(rows, 'power')
-    arms = _index(rows)
+def _paired_data(rows, manifest):
+    _check_phase(rows, 'power', manifest)
+    arms, problems = _audit(rows, manifest)
+    if problems:
+        raise ValueError('incomplete power allocation')
     pairs, missing = _matched(arms, 'T2', 'T1')
     if missing or len(pairs) < 2:
         raise ValueError('power requires complete paired data from at least two fresh pairs')
@@ -121,7 +123,7 @@ def _studies(pmf, n, grid, repetitions, rng, deadline):
 
 def simulate_power(config):
     rows = config.get('rows',[])
-    informed,placebo,grid = _paired_data(rows)
+    informed,placebo,grid = _paired_data(rows, config.get('manifest'))
     master = _integer(config.get('seed'),0,'simulation seed')
     reps = _integer(config.get('simulations',10_000),10_000,'studies per scenario and size')
     sizes = config.get('candidate_sizes')
@@ -154,8 +156,16 @@ def simulate_power(config):
     baseline = max(sd for _,effect,edge,_,sd in definitions if effect and not edge)
     if not any(sd > baseline+1e-12 for _,effect,edge,_,sd in definitions if effect and edge):
         raise ValueError('the stress scenario must increase paired variability')
-    plan = dict(seed=master, simulations=reps, candidate_sizes=sizes, scenarios=scenarios,
-                bootstrap_draws=BOOTSTRAPS, protocol_version=1)
+    # One-sided Bernstein bound for the Monte Carlo binomial rejection count.
+    # Per null scenario/size, chance of exceeding this cutoff when the true
+    # two-sided rejection probability is .05 is at most 1%.
+    alpha = .05
+    log_inverse_tail = math.log(100)
+    null_limit = (alpha + math.sqrt(2 * alpha * (1-alpha) * log_inverse_tail / reps)
+                  + 2 * log_inverse_tail / (3*reps))
+    plan = dict(null_alpha=alpha, null_mc_tail=.01, null_tolerance="Bernstein upper bound",
+                seed=master, simulations=reps, candidate_sizes=sizes, scenarios=scenarios,
+                bootstrap_draws=BOOTSTRAPS, protocol_version=2)
     digest = hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     results = []
     qualified = []
@@ -170,12 +180,14 @@ def simulate_power(config):
             results.append(dict(scenario=name, effect=effect, edge_fraction=edge, sd=sd, pairs=n,
                                 null_false_positive_rate=rates['two_sided_rejection_rate'] if not effect else None,
                                 **rates))
-            if effect and rates['detection_rate'] < .80:
-                passed = False
+            if effect:
+                passed &= rates['detection_rate'] >= .80
+            else:
+                passed &= rates['two_sided_rejection_rate'] <= null_limit
         if passed:
             qualified.append(n)
     pilot_sd = float(np.std((informed-placebo)/grid,ddof=1))
-    return dict(mode=_mode(rows[0]), plan=plan, plan_sha256=digest, pilot_pairs=len(informed),
+    return dict(mode=_mode(rows[0]), null_rejection_limit=null_limit, plan=plan, plan_sha256=digest, pilot_pairs=len(informed),
                 pilot_paired_sd=pilot_sd, approximate_n=math.ceil((2.8*pilot_sd/.10)**2),
                 studies=results, required_n=min(qualified) if qualified else None,
                 elapsed_seconds=time.monotonic()-started,

@@ -12,6 +12,10 @@ from .pilot_protocol import FINAL, TOOLS, machine_view
 from .world import evaluate
 
 
+class PhaseInterrupted(RuntimeError):
+    """Stop the allocation without manufacturing a score or launching another arm."""
+
+
 def worker(payload, timeout):
     if timeout <= 0:
         raise TimeoutError("deadline reached")
@@ -21,7 +25,14 @@ def worker(payload, timeout):
                               timeout=timeout, check=True)
     except subprocess.TimeoutExpired as exc:
         raise TimeoutError("worker reached its deadline") from exc
-    return json.loads(proc.stdout)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip().splitlines()
+        diagnosis = detail[-1][:1000] if detail else f"exit status {exc.returncode}"
+        raise RuntimeError(f"{payload['operation']} worker failed: {diagnosis}") from exc
+    try:
+        return json.loads(proc.stdout)
+    except ValueError as exc:
+        raise RuntimeError(f"{payload['operation']} worker returned invalid JSON") from exc
 
 
 def action(raw, machine, probes_left, timeout):
@@ -80,6 +91,8 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
                "source_digest": digest, "note_digest": seal({"note": note}) if note else None}
     controller.start_run(db, run, binding, seal(binding), limits, digest)
     state = controller.recover(db, run)
+    if state["status"] == "failed" or state.get("reason") == "final answer missing":
+        raise PhaseInterrupted(f"{run}: {state['reason']}")
     if state["status"] in {"quarantined", "cancelled"}:
         raise ValueError(f"{run} is {state['status']}")
     started = state["deadline"] - limits["seconds"]
@@ -109,11 +122,34 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
             old = state["turns"].get(key)
             if old:
                 receipt = old["receipt"] or {}
+                # Context pressure may have forced final prediction before the call limit.
+                final = old["limits"]["final"]
             else:
                 if state["status"] != "active":
                     break
+                omitted = 0
+                context_forced_final = False
                 with watchdog(dispatch_deadline):
-                    formatted = inference.format_request(view, seed, restored_state=restored)
+                    try:
+                        formatted = inference.format_request(view, seed, restored_state=restored)
+                    except inference.ContextLimitExceeded:
+                        if is_selector:
+                            raise
+                        # Preserve every observation, the note, the restored state and the
+                        # test order. Switch to final prediction and remove only as many
+                        # oldest tool-history entries as the tokenizer requires.
+                        context_forced_final = True
+                        final = True
+                        while True:
+                            view = dict(base, action=FINAL, observations=observations,
+                                        history=history[omitted:], test_inputs=machine[partition])
+                            try:
+                                formatted = inference.format_request(view, seed, restored_state=restored)
+                                break
+                            except inference.ContextLimitExceeded:
+                                if omitted == len(history):
+                                    raise
+                                omitted += 1
                 remaining(dispatch_deadline)
                 maximum = formatted["prompt_tokens"] + formatted["max_output_tokens"]
                 reservation = controller.reserve(db, run, key, {
@@ -135,7 +171,9 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
                                prompt=formatted["prompt"], input_tokens=result["input_tokens"],
                                output_tokens=result["output_tokens"], restored_tokens=formatted["restored_tokens"],
                                elapsed_seconds=result["elapsed_seconds"], timings=result.get("timings", {}),
-                               finished=time.time(), probe_used=False)
+                               stop_type=result.get("stop_type"),
+                               finished=time.time(), probe_used=False, history_entries_omitted=omitted,
+                               context_forced_final=context_forced_final)
                 if not final:
                     try:
                         outcome = action(result["text"], machine, probes_left,
@@ -167,13 +205,19 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
                 probes_left -= 1
             history.append({"request": receipt["response"], "outcome": outcome})
             go_final = outcome.get("finish", False)
-    except (TimeoutError, controller.ControllerError, subprocess.CalledProcessError, ValueError, OSError) as exc:
-        state_now = controller.inspect_run(db, run)
-        if state_now["status"] == "active":
-            expired = isinstance(exc, TimeoutError) or time.time() >= min(state_now["deadline"], deadline)
-            controller.stop_run(db, run, "expired" if expired else "failed", str(exc))
+    except Exception as exc:
         if isinstance(exc, ComputeLimitExceeded) or time.time() >= deadline:
+            controller.stop_run(db, run, "expired", "machine-hour cap exhausted")
             raise ComputeLimitExceeded("machine-hour cap exhausted") from exc
+        actual_watchdog = time.time() >= state["deadline"] and isinstance(
+            exc, (TimeoutError, controller.ControllerError))
+        if actual_watchdog:
+            controller.stop_run(db, run, "expired", "session watchdog expired")
+        else:
+            diagnosis = f"{type(exc).__name__}: {exc}"
+            terminal = isinstance(exc, (inference.ContextLimitExceeded, controller.ControllerError))
+            controller.interrupt_run(db, run, diagnosis, terminal=terminal)
+            raise PhaseInterrupted(f"{run}: {diagnosis}") from exc
     except KeyboardInterrupt:
         controller.cancel_run(db, run)
         raise
@@ -183,13 +227,18 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
         raise ValueError(f"{run} is {status}")
     ended = final_finished if final_finished is not None else min(state["ended"], state["deadline"])
     wall = max(0, ended - started)
+    lost = [turn for turn in state["turns"].values() if turn["state"] == "missing"]
+    watchdog_reasons = {"watchdog expired", "session watchdog expired"}
     row = dict(phase=pair["phase"], pair_id=pair["pair_id"], seed=seed, arm=arm,
                family=pair["family"], backend=config["backend"], mode=config["backend"],
                manifest_digest=manifest, snapshot_digest=digest, status=status,
+               reason=state.get("reason"),
+               infrastructure_interruptions=len(state.get("infrastructure_events", [])),
                timeout=status == "expired", watchdog_seconds=limits["seconds"], input_tokens=input_tokens,
                restore_tokens=restored_tokens, total_input_tokens=inputs_total, total_output_tokens=outputs_total,
                elapsed_seconds=wall, inference_seconds=elapsed, remaining=state["remaining"],
-               missing_turns=sum(t["state"] == "missing" for t in state["turns"].values()),
+               missing_turns=len(lost),
+               infrastructure_missing_turns=sum(t.get("reason") not in watchdog_reasons for t in lost),
                rejected_turns=sum(t["state"] == "rejected" for t in state["turns"].values()))
     if note is not None:
         import hashlib
@@ -207,6 +256,7 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
     if not isinstance(submitted, dict):
         submitted = {}
     predictions = submitted.get("predictions")
+    malformed = bool(raw.strip()) and type(predictions) is not list
     predictions = predictions if type(predictions) is list else []
     rule, hypothesis = submitted.get("rule"), submitted.get("hypothesis")
     hypothesis = hypothesis if type(hypothesis) is str else ""
@@ -214,12 +264,30 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
         arms.seal_predictions(db, run, predictions)
         snapshot = arms.seal_source(db, run, observations, hypothesis, rule)
         row["snapshot_digest"] = snapshot["digest"]
-    result = worker(dict(operation="score", machine=machine, predictions=predictions,
-                         rule=rule, partition=partition), min(30, max(0, deadline - time.time())))
+    try:
+        result = worker(dict(operation="score", machine=machine, predictions=predictions,
+                             rule=rule, partition=partition), min(30, remaining(deadline)))
+    except Exception as exc:
+        if isinstance(exc, ComputeLimitExceeded) or time.time() >= deadline:
+            raise ComputeLimitExceeded("machine-hour cap exhausted") from exc
+        diagnosis = f"scoring: {type(exc).__name__}: {exc}"
+        controller.interrupt_run(db, run, diagnosis, scoring=True)
+        raise PhaseInterrupted(f"{run}: {diagnosis}") from exc
     count = len(machine[partition])
-    row.update(result, predictions=predictions, test_count=count,
-               invalid_count=sum(type(x) is not int or not 0 <= x <= 6 for x in predictions[:count]),
-               missing_count=max(0, count - len(predictions)), timeout_count=count if row["timeout"] else 0,
+    invalid = count if malformed else sum(type(x) is not int or not 0 <= x <= 6 for x in predictions[:count])
+    missing = 0 if malformed else max(0, count - len(predictions))
+    if row["timeout"]:
+        answer_status = "timeout"
+    elif invalid == count:
+        answer_status = "invalid"
+    elif missing == count:
+        answer_status = "missing"
+    elif missing or invalid or len(predictions) != count:
+        answer_status = "partial"
+    else:
+        answer_status = "valid"
+    row.update(result, predictions=predictions, test_count=count, answer_status=answer_status,
+               invalid_count=invalid, missing_count=missing, timeout_count=count if row["timeout"] else 0,
                partition_digest=seal({"pool": machine["pool"], "test": machine[partition]}))
     if arm in selections:
         row["selection"] = selections[arm]

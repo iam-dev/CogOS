@@ -59,21 +59,98 @@ def _index(rows):
     return arms
 
 
+def _lost_inference_turn(row):
+    # A pending call can be charged when the watchdog itself expires. Earlier
+    # infrastructure losses still invalidate a later watchdog outcome.
+    if not row.get("missing_turns", 0):
+        return False
+    if row.get("status") in {"expired", "timeout", "timed_out", "watchdog"}:
+        return bool(row.get("infrastructure_missing_turns",
+                            row["missing_turns"] > 1 or row.get("infrastructure_interruptions", 0)))
+    return True
+
+
+def _session_complete(row):
+    # The watchdog is a protocol outcome. Infrastructure errors are not scored.
+    status = row.get("status")
+    return status in {"completed", "expired", "timeout", "timed_out", "watchdog"} and not _lost_inference_turn(row)
+
+
+def _audit(rows, manifest=None):
+    """Compare every receipt with the complete preallocated session roster."""
+    arms = _index(rows)
+    observed = {(pair, seed, arm): row for arm, group in arms.items()
+                for (pair, seed), row in group.items()}
+    if manifest is None:
+        if any(r.get("manifest_digest") for r in rows):
+            raise ValueError("the sealed allocation is required for these receipts")
+        expected = set(observed)
+    else:
+        if any("manifest_digest" in r for r in rows):
+            from .allocation import seal
+            digest = seal(manifest)
+            if any(r.get("manifest_digest") != digest for r in rows):
+                raise ValueError("receipt and allocation digest differ")
+        if any(r['phase'] != manifest['phase'] or r['family'] != manifest['family'] for r in rows):
+            raise ValueError('row and allocation phase/family mismatch')
+        allocated = {(p['pair_id'], seed) for p in manifest['pairs'] for seed in p['sampling_seeds']}
+        if any(len(set(p['sampling_seeds'])) != len(p['sampling_seeds']) or
+               len(p['sampling_seeds']) < 3 for p in manifest['pairs']):
+            raise ValueError('invalid sampling seeds in allocation')
+        if not allocated or len({p['pair_id'] for p in manifest['pairs']}) != len(manifest['pairs']):
+            raise ValueError('empty or repeated pair allocation')
+        scheduled = {(s['pair_id'], s['seed']) for s in manifest['sessions']}
+        if scheduled != allocated or len(scheduled) != len(manifest['sessions']):
+            raise ValueError('session roster disagrees with allocated seeds')
+        expected = set()
+        for session in manifest['sessions']:
+            order = session['execution_order']
+            if not order or len(order) != len(set(order)):
+                raise ValueError('invalid arm roster')
+            expected.update((session['pair_id'], session['seed'], arm) for arm in order)
+        if observed.keys() - expected:
+            raise ValueError('unallocated session in receipts')
+    problems = []
+    for key in sorted(expected, key=str):
+        row = observed.get(key)
+        if row is None:
+            reason = 'missing receipt'
+        elif _lost_inference_turn(row):
+            reason = "consumed inference turn has no receipt"
+        elif not _session_complete(row):
+            reason = row.get('status') or 'status missing'
+        elif key[2] in SCORED | {'source'} and row.get('accuracy') is None:
+            reason = 'score missing'
+        else:
+            continue
+        problems.append(dict(pair_id=key[0], seed=key[1], arm=key[2], reason=reason))
+    return arms, problems
+
+
+def allocation_issues(rows, manifest):
+    """Report each incomplete or failed allocated session before a phase may advance."""
+    _, problems = _audit(rows, manifest)
+    return problems
+
+
 def _matched(arms, a, b):
-    """Report every unbalanced allocation; never drop incomplete observations silently."""
+    """Require matching seeds and retain all scheduled watchdog outcomes."""
     by_pair = defaultdict(list)
     incomplete = set()
     for pair, seed in sorted(arms[a].keys() | arms[b].keys(), key=str):
         key = (pair, seed)
         left, right = arms[a].get(key), arms[b].get(key)
-        bad = (None, 'cancelled', 'canceled', 'quarantined', 'pending', 'running')
-        if any(r is None or r.get('accuracy') is None or
-               r.get('status', 'completed') in bad for r in (left, right)):
+        if any(r is None or r.get('accuracy') is None or not _session_complete(r)
+               for r in (left, right)):
             incomplete.add(pair)
         else:
             by_pair[pair].append((left, right))
     incomplete.update(pair for pair, values in by_pair.items() if len(values) < 3)
     return by_pair, sorted(incomplete, key=str)
+
+
+def _problem_pairs(problems, other=()):
+    return sorted(set(other) | {issue['pair_id'] for issue in problems}, key=str)
 
 
 def _estimate(values, level=.95):
@@ -112,16 +189,22 @@ def _paired_metric(pairs, field, alternate=None):
     return _mean(results)
 
 
-def _check_phase(rows, phase):
+def _check_phase(rows, phase, manifest=None):
+    if not rows and manifest and manifest.get('phase') == phase:
+        return
     if not rows or any(r.get('phase') != phase for r in rows):
         raise ValueError(f'requires {phase} phase data')
 
 
-def difficulty_gate(rows):
-    _check_phase(rows, 'difficulty')
+def difficulty_gate(rows, *, manifest=None):
+    _check_phase(rows, 'difficulty', manifest)
+    if manifest is not None and len(manifest['pairs']) != 30:
+        raise ValueError('a difficulty allocation requires exactly 30 pairs')
     if any(r['arm'] not in {'T1', 'T3'} for r in rows):
         raise ValueError('difficulty uses only T1 and T3')
-    pair, missing = _matched(_index(rows), 'T3', 'T1')
+    arms, problems = _audit(rows, manifest)
+    pair, missing = _matched(arms, 'T3', 'T1')
+    missing = _problem_pairs(problems, missing)
     result = dict(eligible=False, pairs=len(pair), incomplete=missing)
     if missing or len(pair) != 30:
         return result
@@ -135,12 +218,13 @@ def difficulty_gate(rows):
     return result
 
 
-def padding_gate(rows):
-    _check_phase(rows, 'padding')
-    arms = _index(rows)
+def padding_gate(rows, *, manifest=None):
+    _check_phase(rows, 'padding', manifest)
+    arms, problems = _audit(rows, manifest)
     padded = 'T1_padded' if 'T1_padded' in arms else 'T1'
     unpadded = 'T1_unpadded' if 'T1_unpadded' in arms else 'T1-unpadded'
     pair, missing = _matched(arms, padded, unpadded)
+    missing = _problem_pairs(problems, missing)
     result = dict(equivalent=False, incomplete=missing)
     if pair and not missing:
         eq = _estimate([a-b for a,b in _pair_scores(pair)], .90)
@@ -149,18 +233,18 @@ def padding_gate(rows):
     return result
 
 
-def timing_gate(rows, verification=False):
+def timing_gate(rows, verification=False, *, manifest=None):
     """Assess one full timing batch, preserving censored observations in arm counts."""
-    _check_phase(rows, 'timing')
-    _stratum(rows)
-    if len({(r.get('timing_batch'), r.get('timing_stage')) for r in rows}) != 1:
+    _check_phase(rows, 'timing', manifest)
+    _, problems = _audit(rows, manifest)
+    if len({(r.get('timing_batch'), r.get('timing_stage')) for r in rows}) > 1:
         raise ValueError('timing batches must be assessed separately')
     groups = defaultdict(list)
     for r in rows:
         groups[r['arm']].append(r)
     by_arm = {}
     seconds = []
-    incomplete = False
+    incomplete = bool(problems)
     for arm, group in groups.items():
         interrupted = sum(_timeout(r) for r in group)
         by_arm[arm] = dict(sessions=len(group), interruptions=interrupted,
@@ -181,7 +265,7 @@ def timing_gate(rows, verification=False):
     if resolved and not verification:
         proposed = max(60, 60 * math.ceil(1.5 * float(np.quantile(seconds, .95)) / 60))
     return dict(resolved=resolved, proposed_seconds=proposed, by_arm=by_arm,
-                verification=verification)
+                verification=verification, incomplete=_problem_pairs(problems))
 
 
 def forecast(counts, minutes, *, used_hours, overhead_hours, ceiling_hours):
@@ -215,6 +299,15 @@ def _arm_details(group):
     for key, field in (('invalid_rule', 'malformed'), ('exact_discovery', 'exact')):
         if counts[key] is None and all(field in r.get('rule_result', {}) for r in group):
             counts[key] = sum(r['rule_result'][field] for r in group)
+    if all(isinstance(r.get('predictions'), list) and r.get('test_count')
+           and r.get('accuracy') is not None and _session_complete(r) for r in group):
+        valid = sum(type(x) is int and 0 <= x <= 6 for r in group
+                    for x in r['predictions'][:r['test_count']])
+        correct = sum(round(r['accuracy'] * r['test_count']) for r in group)
+        submitted = sum(min(len(r['predictions']), r['test_count']) for r in group)
+        counts.update(submitted_count=submitted, valid_submitted_count=valid, correct_count=correct,
+                      accuracy_among_submissions=correct/submitted if submitted else None,
+                      accuracy_among_valid_submissions=correct/valid if valid else None)
     for key in ('missing', 'invalid', 'timeout'):
         n = counts[key+'_count']
         counts[key+'_rate'] = n/counts['test_count'] if n is not None and counts['test_count'] else None
@@ -228,21 +321,27 @@ def _arm_details(group):
                 status_counts=dict(Counter(r.get('status','unrecorded') for r in group)), **counts)
 
 
-def summarize(rows):
+def summarize(rows, *, manifest=None):
     """Summarize one sealed phase/family/batch. Preserve fixtures as a distinct stratum."""
+    arms, problems = _audit(rows, manifest)
     if not rows:
-        return dict(phase='unobserved', mode='unobserved', arms={}, contrasts={}, incomplete={})
-    arms = _index(rows)
+        return dict(phase=manifest['phase'] if manifest else 'unobserved', mode='unobserved',
+                    arms={}, contrasts={}, incomplete={'allocation': problems} if problems else {})
     summary = dict(phase=rows[0]['phase'], family=rows[0].get('family'), mode=_mode(rows[0]),
                    arms={}, contrasts={}, incomplete={}, compression={}, selection={})
     summary['arms'] = {name: _arm_details(group.values()) for name,group in arms.items()}
+    if problems:
+        summary['incomplete']['allocation'] = problems
+        for arm in {p['arm'] for p in problems} & summary['arms'].keys():
+            summary['arms'][arm]['accuracy'] = None
+    expected_arms = set(arms) | {p['arm'] for p in problems}
     for a,b in CONTRASTS:
-        if a not in arms or b not in arms:
+        if a not in expected_arms or b not in expected_arms:
             continue
         pairs, incomplete = _matched(arms,a,b)
         name = f'{a}-{b}'
-        if incomplete:
-            summary['incomplete'][name] = incomplete
+        if incomplete or problems:
+            summary['incomplete'][name] = _problem_pairs(problems, incomplete)
             continue
         values = _pair_scores(pairs)
         stat = _estimate([l-r for l,r in values])
@@ -263,7 +362,7 @@ def summarize(rows):
         for (pair,_),r in group.items():
             if isinstance(r.get('selection'),dict):
                 selected[pair].append(r['selection'])
-        if selected:
+        if selected and not problems:
             metrics = {}
             for field in ('exact_match','family_correct','precision','recall','fallback'):
                 def metric(s):
@@ -286,11 +385,11 @@ def summarize(rows):
                     counts['same_predictions'] += 1
     summary['identical_notes'] = dict(identical)
     if summary['phase'] == 'difficulty':
-        summary['difficulty'] = difficulty_gate(rows)
+        summary['difficulty'] = difficulty_gate(rows, manifest=manifest)
     if summary['phase'] == 'padding':
-        summary['padding'] = padding_gate(rows)
+        summary['padding'] = padding_gate(rows, manifest=manifest)
     if summary['phase'] == 'timing':
-        summary['timing'] = timing_gate(rows, rows[0].get('timing_stage') == 'verify')
+        summary['timing'] = timing_gate(rows, rows[0].get('timing_stage') == 'verify', manifest=manifest)
     return summary
 
 
@@ -320,6 +419,18 @@ def report(summary):
             for arm, v in p['arms'].items():
                 acc = 'unmeasured' if v['accuracy'] is None else f"{100*v['accuracy']:.2f}%"
                 lines.append(f"| {arm} | {v['pairs']} | {v['sessions']} | {acc} | {v['timeouts']} |")
+            lines.append('')
+        submitted = {k:v for k,v in p.get('arms', {}).items() if 'valid_submitted_count' in v}
+        if submitted:
+            lines.extend(['### Submitted predictions', '',
+                          'The primary score above counts every allocated prediction. The table below '
+                          'pools valid submitted predictions across sessions to describe response quality.', '',
+                          '| Arm | Correct | Submitted | Valid | Allocated | Correct among valid submissions |',
+                          '| --- | ---: | ---: | ---: | ---: | ---: |'])
+            for arm, v in submitted.items():
+                ratio = v['accuracy_among_valid_submissions']
+                text = 'undefined' if ratio is None else f'{100*ratio:.2f}%'
+                lines.append(f"| {arm} | {v['correct_count']} | {v['submitted_count']} | {v['valid_submitted_count']} | {v['test_count']} | {text} |")
             lines.append('')
         if p.get('contrasts'):
             lines.extend(['| Paired difference | Pairs | Gain (points) | 95% whole-pair interval (points) |',
