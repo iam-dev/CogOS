@@ -89,8 +89,11 @@ def session(db, config, manifest, pair, seed, arm, source, notes, selections, de
               "probes": probes, "seconds": config["seconds"]}
     binding = {"phase_digest": manifest, "allocation_digest": seal(pair), "arm": arm, "seed": seed,
                "source_digest": digest, "note_digest": seal({"note": note}) if note else None}
-    controller.start_run(db, run, binding, seal(binding), limits, digest)
-    state = controller.recover(db, run)
+    state = controller.start_run(db, run, binding, seal(binding), limits, digest)
+    # A fresh session is already live, even if its first disk commit was slow.
+    # Only an open interruption or an outstanding dispatch needs recovery.
+    if state.get("interruption_pending") or any(t["state"] == "reserved" for t in state["turns"].values()):
+        state = controller.recover(db, run)
     if state["status"] == "failed" or state.get("reason") == "final answer missing":
         raise PhaseInterrupted(f"{run}: {state['reason']}")
     if state["status"] in {"quarantined", "cancelled"}:

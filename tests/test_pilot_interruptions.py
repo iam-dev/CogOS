@@ -125,14 +125,33 @@ class PilotInterruptionTests(unittest.TestCase):
             self.assertEqual(row, self.session())
 
     def test_watchdog_inside_dispatch_is_a_scored_timeout(self):
-        self.cfg["seconds"] = .1
+        self.cfg["seconds"] = 10
         configure(self.cfg)
-        with patch.object(inference, "infer", side_effect=lambda *a, **k: time.sleep(2)):
+        now = [time.time()]
+        def late_dispatch(*args, **kwargs):
+            now[0] += 11
+            raise TimeoutError("session watchdog expired")
+        with patch("time.time", side_effect=lambda: now[0]), patch.object(inference, "infer", side_effect=late_dispatch):
             row = self.session()
         self.assertEqual(row["answer_status"], "timeout")
         self.assertEqual(row["missing_turns"], 1)
         self.assertEqual(row["infrastructure_missing_turns"], 0)
         self.assertEqual(row["accuracy"], 0)
+
+    def test_slow_initial_checkpoint_is_live_watchdog_time(self):
+        self.cfg["seconds"] = 10
+        configure(self.cfg)
+        now = [time.time()]
+        start = controller.start_run
+        def slow_commit(*args):
+            state = start(*args)
+            now[0] += 11
+            return state
+        with patch("time.time", side_effect=lambda: now[0]), patch.object(controller, "start_run", side_effect=slow_commit):
+            row = self.session()
+        self.assertEqual(row["answer_status"], "timeout")
+        self.assertEqual(row["missing_turns"], 0)
+        self.assertEqual(row["infrastructure_interruptions"], 0)
 
     def test_lost_final_after_unreported_crash_cannot_be_replaced_or_scored(self):
         complete = inference.FixtureBackend.complete
