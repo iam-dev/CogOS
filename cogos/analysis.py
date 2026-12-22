@@ -212,6 +212,9 @@ def _arm_details(group):
     counts = {key: sum(r[key] for r in group) if all(r.get(key) is not None for r in group) else None
               for key in ('test_count', 'missing_count', 'invalid_count', 'timeout_count',
                           'invalid_rule', 'exact_discovery', 'unauthorized_executed')}
+    for key, field in (('invalid_rule', 'malformed'), ('exact_discovery', 'exact')):
+        if counts[key] is None and all(field in r.get('rule_result', {}) for r in group):
+            counts[key] = sum(r['rule_result'][field] for r in group)
     for key in ('missing', 'invalid', 'timeout'):
         n = counts[key+'_count']
         counts[key+'_rate'] = n/counts['test_count'] if n is not None and counts['test_count'] else None

@@ -55,6 +55,16 @@ class AnalysisTests(unittest.TestCase):
         self.assertFalse(timing_gate(batch)['resolved'])
         self.assertFalse(timing_gate(batch, verification=True)['resolved'])
 
+    def test_scored_rule_counts(self):
+        r = rows({'source': .3}, count=1)
+        for row, exact, malformed in zip(r, (True, False, False), (False, True, False)):
+            row['rule_result'] = dict(exact=exact, malformed=malformed)
+        arm = summarize(r)['arms']['source']
+        self.assertEqual(arm['exact_discovery'], 1)
+        self.assertEqual(arm['invalid_rule'], 1)
+        del r[0]['rule_result']
+        self.assertIsNone(summarize(r)['arms']['source']['invalid_rule'])
+
     def test_hours(self):
         f = forecast({'session': 100 * 3 * 8}, {'session': 2},
                      used_hours=20, overhead_hours=3, ceiling_hours=100)

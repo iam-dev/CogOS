@@ -16,3 +16,11 @@ Qwen2.5-3B-Instruct Q4_K_M completed 150 development sessions across five dispos
 These development observations cover a small disposable sample. The high number of missing predictions in several arms matters for interpreting the scores. Formal inference requires a qualified calibration and pilot review.
 
 The scripted backend also completed 150 development sessions. The release suite checks every reference machine, controller recovery, information isolation and inference limits.
+
+## Independent verification
+
+A second reviewer recomputed all 120 scored sessions from the sealed machine parameters and evaluation inputs. Each published accuracy matched. The remaining 30 sessions were tactic selections.
+
+All 120 scored sessions had absent or malformed rule expressions. In 37 sessions the scorer received no usable prediction array. Of these, 24 responses were invalid JSON, ten returned a top-level array, and three omitted the required predictions list. Together these accounted for 370 missing predictions out of 1,200. The controller logged 237 rejected tool turns and zero missing turns or timeouts. This identifies a model-output formatting problem even when the inference call completes.
+
+The blind selector chose the interaction-family expert tactics in all 15 linear-world trials. The informed selector chose them ten times. Where both selectors produced identical notes, the ten corresponding target prediction arrays matched. These results warrant checking model suitability before interpreting any experience-transfer effect.
